@@ -832,7 +832,8 @@ code {
           <div class="prompt-box" id="prompt-preview"></div>
           <div class="workbench-actions">
             <button type="button" class="btn-primary" id="btn-copy-prompt">复制这句话发给我的 AI</button>
-            <a class="text-action" href="./modules/lesson-03-writing-quarto-word.md">查看本课 AI 协议原文 (.md)</a>
+            <a class="text-action" href="./zh-clinical-review.zip" download>下载中文综述完整 Skill (.zip)</a>
+            <a class="text-action" href="./modules/lesson-03-writing-quarto-word.md">查看本课协议原文 (.md)</a>
             <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
           </div>
         </div>
@@ -841,7 +842,7 @@ code {
       <section class="section-block" id="walkthrough">
         <div class="section-kicker">STEP-BY-STEP WALKTHROUGH</div>
         <h2>真实场景演示：写一节双相预后中文综述，再转成规范学位论文 Word</h2>
-        <p class="section-lead">场景：你需要写综述里“临床与生物学指标预测复发”这一节。按下面 4 步看怎么防止假文献、消除直译腔，以及怎么从 `.qmd` 安全转出 Word。</p>
+        <p class="section-lead">场景：你需要写综述里“临床与生物学指标预测复发”这一节。按下面 4 步看怎么防止假文献、消除直译腔，以及怎么从 <code>.qmd</code> 安全转出 Word。</p>
 
         <div class="stepper" role="tablist" aria-label="第 3 课 4 步演示">
           <button type="button" class="step-btn active" data-step="0" role="tab" aria-selected="true">
@@ -944,6 +945,52 @@ code {
               </span>
             </p>
           </article>
+        </div>
+      </section>
+
+      <section class="section-block" id="zh-review-skill">
+        <div class="section-kicker">SHARED SKILL BUNDLE · ZH-CLINICAL-REVIEW</div>
+        <h2>可直接安装的实战包：中文医学《文献综述》Skill（含质检脚本）</h2>
+        <p class="section-lead">这是我平时真实在用的中文综述写作 Skill 脱敏完整版，包含写作详规、5 项二元审稿量表，以及零第三方依赖的 Python 机械质检脚本（检查 AI 套话、英文直译词、单段括注密度、引用序号和 DOI/PMID 完整性）。其他论文章节与英文写作模块目前仍在打磨，暂不公开。</p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>文件</th>
+                <th>作用</th>
+                <th>在线查看</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>SKILL.md</code></td>
+                <td>总入口与执行顺序：核全文、中文事实规划、5 层改稿顺序和双门禁流程</td>
+                <td><a class="text-action" href="./skills/zh-clinical-review/SKILL.md">打开 SKILL.md</a></td>
+              </tr>
+              <tr>
+                <td><code>references/review-guide.md</code></td>
+                <td>完整中文综述写作细则：主题句避坑、四阶证据标尺、四级情态动词、去 AI 腔与短句节奏</td>
+                <td><a class="text-action" href="./skills/zh-clinical-review/references/review-guide.md">打开写作详规</a></td>
+              </tr>
+              <tr>
+                <td><code>references/rubric_zh_review.md</code></td>
+                <td>五项二元放行量表（R1 至 R5）及最多 2 轮局部精修停止条件，防止反复改写导致数字漂移</td>
+                <td><a class="text-action" href="./skills/zh-clinical-review/references/rubric_zh_review.md">打开审稿量表</a></td>
+              </tr>
+              <tr>
+                <td><code>scripts/lint_zh_review.py</code></td>
+                <td>纯标准库 Python 质检脚本：一行命令自动扫描 AI 套话、翻译腔、裸统计串与引文错配</td>
+                <td><a class="text-action" href="./skills/zh-clinical-review/scripts/lint_zh_review.py">查看脚本源码</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="workbench-actions">
+          <a class="btn-primary" href="./zh-clinical-review.zip" download style="text-decoration:none;">下载完整 Skill 压缩包 (zh-clinical-review.zip)</a>
+          <button type="button" class="btn-ghost" id="btn-copy-skill-prompt">复制给 AI：学习并安装这套中文综述 Skill</button>
+          <span class="copy-feedback" id="skill-copy-feedback" aria-live="polite"></span>
         </div>
       </section>
 
@@ -1174,6 +1221,34 @@ code {
   });
 })();
 
+  </script>
+  <script>
+    (function () {
+      const btn = document.getElementById('btn-copy-skill-prompt');
+      const fb = document.getElementById('skill-copy-feedback');
+      if (!btn) return;
+      const isHosted = /^https?:$/i.test(window.location.protocol)
+        && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+        && !/\.localhost$/i.test(window.location.hostname);
+      const skillUrl = isHosted
+        ? new URL('./skills/zh-clinical-review/SKILL.md', window.location.href).href
+        : './skills/zh-clinical-review/SKILL.md';
+      const zipUrl = isHosted
+        ? new URL('./zh-clinical-review.zip', window.location.href).href
+        : './zh-clinical-review.zip';
+      const msg = isHosted
+        ? '请读取这套中文医学《文献综述》Skill 入口：' + skillUrl + '\n按里面指引读取写作详规、5 项审稿量表并下载配套质检脚本（压缩包地址：' + zipUrl + '）。帮我把它装到我的 Skills 目录里，后续帮我写中文文献综述时严格按这套规矩和两道质检门禁执行。'
+        : '请帮我安装并启用 zh-clinical-review Skill（含 SKILL.md、references/review-guide.md、references/rubric_zh_review.md 和 scripts/lint_zh_review.py），后续写中文文献综述时严格按先核全文、中文事实规划、5 层改稿顺序和双门禁质检执行。';
+      btn.addEventListener('click', async function () {
+        try {
+          await navigator.clipboard.writeText(msg);
+          if (fb) fb.textContent = '已复制，直接粘贴给你的 AI 即可安装学习';
+        } catch (e) {
+          if (fb) fb.textContent = '复制失败，请直接下载上方压缩包';
+        }
+        setTimeout(function () { if (fb) fb.textContent = ''; }, 2600);
+      });
+    })();
   </script>
 </body>
 </html>

@@ -10,6 +10,14 @@
 - [第 4 课：poteto-mode 纪律与 5 个常用 pstack 命令](./modules/lesson-04-poteto-pstack.md): poteto-mode 三条核心工作要求、`/reframe` `/interrogate` `/bro` `/unslop` `/recall` 用法与平替说法、单模型缓存习惯
 - [第 5 课：日常规则维护、Skill 迭代与可选跨项目记忆](./modules/lesson-05-skill-iteration.md): 在日常对话中向 `AGENTS.md` 与参考文档沉淀经验、用 `/reflect` 整理独立 Skill，以及可选付费工具 Nowledge Mem 的适用边界
 
+## 可直接安装的专项 Skill：中文医学《文献综述》（`zh-clinical-review`）
+> 仅包含已打磨成熟的中文文献综述模块，其他论文章节与英文写作模块暂未公开。
+- [zh-clinical-review 入口协议 (SKILL.md)](./skills/zh-clinical-review/SKILL.md): 执行流程、先核全文与双门禁总览
+- [中文医学文献综述完整写作详规](./skills/zh-clinical-review/references/review-guide.md): 主题句、四阶证据标尺、四级情态动词与去 AI 腔细则
+- [五项二元语义裁判量表 (R1-R5)](./skills/zh-clinical-review/references/rubric_zh_review.md): 独立上下文审稿与最多 2 轮局部精修停止条件
+- [确定性机械质检脚本 (lint_zh_review.py)](./skills/zh-clinical-review/scripts/lint_zh_review.py): 零第三方依赖 Python 检查脚本
+- [标准 Skill 压缩包 (zh-clinical-review.zip)](./zh-clinical-review.zip): 解压即可安装到 Agent Skills 目录
+
 ## 工程底座完整参考手册（进阶按需查阅）
 - [Skill 总入口与按需裁剪协议](./modules/SKILL.md): 完整工程底座总入口，含首次引入诊断流程与 6 条核心习惯速览
 - [模块 1：T3 Code 速朽线程与 Worktree 到 PR 归档](./modules/01-t3-worktree-pr-loop.md): 独立 Worktree 线程、新项目默认私有仓与开工对齐主干

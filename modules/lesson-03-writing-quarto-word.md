@@ -10,6 +10,8 @@ description: >-
 
 本协议用于指导 AI 协助研究者完成临床医学中文综述、学位论文正文撰写，以及从纯文本稿件安全输出到规范 Word 文档和 EndNote 引用管理。
 
+> 若需要直接安装完整版中文综述实战 Skill（含完整写作详规、5 项审稿量表与 `lint_zh_review.py` 机械质检脚本），可直接抓取 [`../skills/zh-clinical-review/SKILL.md`](../skills/zh-clinical-review/SKILL.md) 或下载 `zh-clinical-review.zip`（目前仅开放中文文献综述部分，其余章节与英文写作暂未公开）。
+
 ## 一、文献核验与起草流程
 
 ### 1. 先核查全文，再定框架和观点
