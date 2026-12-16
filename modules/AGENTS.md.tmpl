@@ -1,0 +1,26 @@
+# AGENTS.md — AI 协作导航与全仓红线
+
+> 保持本文件精短（建议 ≤ 80 行）。详细规范放进 `docs/` 并通过下表按需路由。
+
+## 1. 开工必做（每次新线程/新任务自动执行）
+1. **先同步并检查冲突**：运行 `git status --short`、`git fetch origin --prune` 与 `gh pr list --state open`。若基于旧分支或主仓本地 `main` 落后于 `origin/main`，先对齐最新 `origin/main` 并切新任务分支。
+2. **先查账再动工**：依次快速浏览 `README.md` → `DECISIONS.md` → `EXPERIMENT_LOG.md`，不得推翻已拍板口径或重复已证伪路线。
+3. **开场 3–6 行人话交接**（多人或多窗口并行时）：简述近期相关提交/未合 PR、是否与本任务有文件冲突、是否需要基于他人分支继续；无冲突则直接开干。
+
+## 2. 按任务路由阅读（不要一口气读完 `docs/`）
+| 任务类型 | 只读这些文档 |
+|---|---|
+| 数据清洗 / 底库口径 | `01_data_pipeline/README.md` |
+| 某具体主题分析 / 模块开发 | `<module>/README.md` |
+| 前端样式 / 视觉规范（如有） | `docs/design-system.md` |
+| 内容编辑 / 写作口径（如有） | `docs/editorial-guide.md` |
+| 历史归档材料 | `docs/archive/`（**日常会话默认不主动读取**） |
+
+## 3. 全仓硬红线
+- **数据与密钥红线**：严禁将密钥、Token、个人/患者级原始数据、本机绝对路径提交到 Git；仓外原始数据一律通过环境变量 `$<PROJECT>_DATA_ROOT` + `tools/paths.{py,R}` 只读访问。
+- **Windows Worktree 红线**：严禁在任何 worktree 内使用 `mklink /J` 挂载外部目录。
+- **版本与结案纪律**：不复制 `v2`/`final2` 文件；探索轮次结束必须按「写 1 行进 `EXPERIMENT_LOG.md` → 打 `archive/exp-...` tag → `git rm` 清草稿」结案。
+
+## 4. 校验与收尾（Worktree → PR 归档闭环）
+- 改动完成后先跑通本仓库验证命令（例如：`<!-- 替换为你的测试/构建/lint 命令，如 npm run verify 或 pytest -->`）。
+- 验证通过后提交并推送分支，默认主动创建并关联 PR，供人在侧边栏/右上角一键合并并归档对话（纯问答、无提交或用户要求暂不开 PR 时除外；若目标仓库为 Public，首次推送/开 PR 前先确认）。

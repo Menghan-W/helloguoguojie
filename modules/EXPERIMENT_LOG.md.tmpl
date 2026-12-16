@@ -1,0 +1,8 @@
+# EXPERIMENT_LOG.md — 探索轮次结案账本
+
+> 规则：**一行一轮探索，无论成功（`Adopted`）还是证伪（`Dropped`）都必须登记**，防止自己和 AI 反复重跑死胡同。
+> 结案三步走：① 登记本表 1 行 → ② `git tag -a archive/exp-<slug>-YYYYMMDD -m "..."` → ③ `git rm` 清理探索草稿。
+
+| 日期 | 探索主题 / 检验假设 | 关键口径与核心指标（客观数字） | 结论 | 留底 Git Tag / PR |
+|---|---|---|---|---|
+| YYYY-MM-DD | 示例：对比方法 A 与方法 B 在基线子集的稳定性 | 样本 n=xxx；方法 A 指标=0.xx，方法 B 指标=0.xx（探索性对比） | `Dropped` / `Adopted` | `archive/exp-demo-YYYYMMDD` |
