@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 1 期：Day 0 开题建仓 — AI 科研协作实战系列</title>
+  <meta name="description" content="别等背完 Git 理论才开工：用一镜到底 4 步实操剧场，看如何让 AI 5 分钟替你建起不乱套的科研课题仓库、锁死数据安全红线，并从第一轮对话开始沉淀自己的 SOP。">
+  <meta name="ai-index" content="./llms.txt">
+  <link rel="alternate" type="text/markdown" title="Day 0 Skill Protocol" href="./modules/day0-research-repo.md">
+  <link rel="alternate" type="text/markdown" title="Site AI Index (llms.txt)" href="./llms.txt">
+  <style>
+    :root {
+      --bg-canvas: #f4f6f7;
+      --bg-sheet: #ffffff;
+      --bg-subtle: #edf2f2;
+      --bg-code: #f0f4f5;
+      --ink-primary: #141c24;
+      --ink-muted: #4b5866;
+      --border-hairline: #d9e1e5;
+      --border-strong: #bcc8ce;
+      --accent: #0c6b5c;
+      --accent-hover: #095448;
+      --accent-tint: #e4f2ef;
+      --warn-ink: #9e3521;
+      --warn-bg: #fdf2ef;
+      --warn-border: #efc5bc;
+      --ok-ink: #166534;
+      --ok-bg: #ecfdf3;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --radius: 8px;
+      --header-h: 56px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 20px);
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.96875rem;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .wordmark {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+
+    .header-nav a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .header-nav a:hover,
+    .header-nav a.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Series Roadmap Strip */
+    .series-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .series-item {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .series-item.current {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+      color: var(--ink-primary);
+    }
+
+    .series-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .series-item:not(.current) .series-num {
+      color: var(--ink-muted);
+    }
+
+    .series-name {
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    /* Main Paper Sheet */
+    .sheet {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 36px 40px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+    }
+
+    .hero-sub {
+      margin: 0 0 20px;
+      color: var(--ink-muted);
+      max-width: 68ch;
+      font-size: 0.98rem;
+    }
+
+    /* AI Workbench */
+    .ai-workbench {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .workbench-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .workbench-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .workbench-tag {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--accent-tint);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .prompt-box {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 11px 14px;
+      color: var(--ink-primary);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .workbench-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .text-action {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ok-ink);
+    }
+
+    /* Section Headings */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: -10px;
+    }
+
+    .section-block h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-lead {
+      margin: 0;
+      color: var(--ink-muted);
+      max-width: 68ch;
+      font-size: 0.94rem;
+    }
+
+    /* Walkthrough Theater */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 150ms ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink-primary);
+    }
+
+    .step-btn.active {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--ink-primary);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .step-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 14px;
+    }
+
+    .pane {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .pill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--accent-tint);
+      color: var(--accent);
+    }
+
+    .msg {
+      padding: 11px 13px;
+      border-radius: 7px;
+      font-size: 0.875rem;
+      line-height: 1.62;
+    }
+
+    .msg.user {
+      background: var(--accent-tint);
+      border: 1px solid rgba(12, 107, 92, 0.22);
+    }
+
+    .msg.ai {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .msg-role {
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+
+    .msg.ai .msg-role { color: var(--ink-muted); }
+
+    .tree {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.85;
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    .tree-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .tag {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .tag.safe { background: var(--ok-bg); color: var(--ok-ink); }
+    .tag.new { background: var(--accent-tint); color: var(--accent); }
+    .tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+
+    /* Takeaway + Mechanism Reveal */
+    .theater-foot {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .takeaway-main {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    .takeaway-main strong { color: var(--accent); }
+
+    details.secret-box {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    details.secret-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.secret-box summary::-webkit-details-marker { display: none; }
+    details.secret-box summary::after {
+      content: "展开看背后机制 ▾";
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    details.secret-box[open] summary::after {
+      content: "收起 ▴";
+    }
+
+    .secret-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-hairline);
+      color: var(--ink-muted);
+      line-height: 1.62;
+    }
+
+    .theater-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sheet);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Policy vs Mechanism Compare */
+    .compare-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .p-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .p-card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .p-policy {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .p-mech {
+      margin: auto 0 0;
+      padding: 10px 12px;
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      line-height: 1.58;
+    }
+
+    .p-mech-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    /* Caution Redlines */
+    .caution-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .caution-box {
+      padding: 14px 16px;
+      border: 1px solid var(--warn-border);
+      border-left: 3px solid var(--warn-ink);
+      background: var(--warn-bg);
+      border-radius: 6px;
+    }
+
+    .caution-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--warn-ink);
+    }
+
+    .caution-box p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-code);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    .page-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .page-footer a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .page-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .series-strip,
+      .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-grid,
+      .principles-grid,
+      .caution-grid { grid-template-columns: 1fr; }
+      .sheet { padding: 24px 20px 32px; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 16px 14px 56px; }
+      .header-inner { padding: 0 14px; }
+      .hero h1 { font-size: 1.38rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="./day0-repo.html">AI 科研协作实战系列</a>
+      <nav class="header-nav" aria-label="主导航">
+        <a href="./day0-repo.html" class="active">第 1 期：Day 0 建仓</a>
+        <a href="./index.html">工程底座完整手册</a>
+        <a href="./modules/day0-research-repo.md">本期 Skill 原文</a>
+        <a href="./llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 4-Part Lifecycle Roadmap -->
+    <nav class="series-strip" aria-label="4 期科研全生命周期路线">
+      <div class="series-item current">
+        <span class="series-num"><span>第 1 期</span><span>● 本期</span></span>
+        <span class="series-name">Day 0 开题建仓</span>
+      </div>
+      <div class="series-item">
+        <span class="series-num"><span>第 2 期</span><span>筹备中</span></span>
+        <span class="series-name">文献综述与定口径</span>
+      </div>
+      <div class="series-item">
+        <span class="series-num"><span>第 3 期</span><span>筹备中</span></span>
+        <span class="series-name">突发想法：探索→收束</span>
+      </div>
+      <div class="series-item">
+        <span class="series-num"><span>第 4 期</span><span>筹备中</span></span>
+        <span class="series-name">建模、出图与写论文</span>
+      </div>
+    </nav>
+
+    <main class="sheet">
+      <!-- Hero & AI Workbench -->
+      <section class="hero">
+        <h1>Day 0 开题建仓：别等背完 Git 理论，让 AI 5 分钟替你建起课题仓库</h1>
+        <p class="hero-sub">刚在看 Git 教程、准备启动毕业课题，却一直没敢手把手建起自己第一个项目？你根本不需要先背 30 个命令行。先花 2 分钟看一遍真实的 4 步建仓现场，再把下面这句话粘给你的 AI，让它替你搭好底座。</p>
+
+        <div class="ai-workbench" aria-label="一键发给 AI 建仓工具栏">
+          <div class="workbench-head">
+            <h2>直接发给你的 AI，让它手把手替你建仓</h2>
+            <span class="workbench-tag">零 Git 命令 · 默认建私有仓 · 数据零上传</span>
+          </div>
+          <div class="prompt-box" id="prompt-preview"></div>
+          <div class="workbench-actions">
+            <button type="button" class="btn-primary" id="btn-copy-prompt">复制这句话发给我的 AI</button>
+            <a class="text-action" href="./modules/day0-research-repo.md">查看本期 AI 协议原文 (.md)</a>
+            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: 4-Step Interactive Walkthrough -->
+      <section class="section-block" id="walkthrough">
+        <div class="section-kicker">STEP-BY-STEP WALKTHROUGH</div>
+        <h2>一镜到底：一个毕业课题文件夹在第 1 天是怎么建起来的？</h2>
+        <p class="section-lead">场景：你刚定好临床预后毕业课题，电脑里只有一个空文件夹。点下面 4 步，看左侧「你和 AI 实际怎么聊」和右侧「文件夹实时长成什么样」：</p>
+
+        <div class="stepper" role="tablist" aria-label="Day 0 建仓 4 步演示">
+          <button type="button" class="step-btn active" data-step="0" role="tab" aria-selected="true">
+            <span class="step-num">STEP 01</span>
+            <span class="step-title">空文件夹 + 第一句话</span>
+          </button>
+          <button type="button" class="step-btn" data-step="1" role="tab" aria-selected="false">
+            <span class="step-num">STEP 02</span>
+            <span class="step-title">AI 代劳建仓与锁数据</span>
+          </button>
+          <button type="button" class="step-btn" data-step="2" role="tab" aria-selected="false">
+            <span class="step-num">STEP 03</span>
+            <span class="step-title">立起黑板 + 新对话验证</span>
+          </button>
+          <button type="button" class="step-btn" data-step="3" role="tab" aria-selected="false">
+            <span class="step-num">STEP 04</span>
+            <span class="step-title">10 秒顺手沉淀第一条规则</span>
+          </button>
+        </div>
+
+        <div class="stage-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span>左侧：T3 对话现场</span>
+              <span class="pill-tag" id="chatTag">第 1 个对话</span>
+            </div>
+            <div id="chatContent"></div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span>右侧：课题文件夹实时状态</span>
+              <span class="pill-tag" id="repoTag">刚起步</span>
+            </div>
+            <div class="tree" id="treeContent"></div>
+          </div>
+        </div>
+
+        <div class="theater-foot">
+          <p class="takeaway-main" id="takeawayMain"></p>
+          <details class="secret-box" id="secretBox">
+            <summary id="secretTitle"></summary>
+            <div class="secret-body" id="secretBody"></div>
+          </details>
+          <div class="theater-nav">
+            <button type="button" class="btn-ghost" id="prevBtn">← 上一步</button>
+            <button type="button" class="btn-primary" id="nextBtn">下一步 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Policy vs Mechanism -->
+      <section class="section-block" id="principles">
+        <div class="compare-head">
+          <div>
+            <div class="section-kicker">POLICY VS MECHANISM</div>
+            <h2>把这一期剥掉工具外壳，真正普适的就这 3 条</h2>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="实现深度切换">
+            <button type="button" class="mode-btn active" data-mode="lite" role="tab" aria-selected="true">零门槛极简版（第一周）</button>
+            <button type="button" class="mode-btn" data-mode="full" role="tab" aria-selected="false">完整工程版（进阶）</button>
+          </div>
+        </div>
+
+        <div class="principles-grid">
+          <article class="p-card">
+            <h3>1. Git = 时光机 + 云端保险箱</h3>
+            <p class="p-policy">不用先背分支理论。第一天只需要让它保护你“改坏随时能退回去、电脑崩了代码还在”。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="命令行全让 AI 替你跑：初始化本地仓库 + 自动建私有云端仓。你只需要在关键节点点确认。"
+                    data-full="T3 Code 中 1 个任务 = 1 个独立 Worktree 线程，干完活默认开 PR，右上角点“合并”顺手归档对话。">
+                命令行全让 AI 替你跑：初始化本地仓库 + 自动建私有云端仓。你只需要在关键节点点确认。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>2. 原始数据永不进仓库</h3>
+            <p class="p-policy">科研项目最怕误把患者级原始表格传上云端。安全护栏必须在写第一行代码前就焊死。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="原始数据放课题仓库外的单独文件夹；仓库里的 .gitignore 第一天就屏蔽全部 .csv / .xlsx / .sav 文件。"
+                    data-full="仓外只读数据目录 + 环境变量薄路径配置 + 每次推送或对外发布前执行全量脱敏检查。">
+                原始数据放课题仓库外的单独文件夹；仓库里的 .gitignore 第一天就屏蔽全部 .csv / .xlsx / .sav 文件。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>3. 对话是草稿纸，文件才是黑板</h3>
+            <p class="p-policy">别在一个聊天框聊半年。背景与规矩写进固定文件，每轮对话顺手沉淀 1 条新偏好。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="根目录放 README.md + AGENTS.md + DECISIONS.md。每纠正 AI 一次，顺口说“把这条记进 AGENTS.md”。"
+                    data-full="根目录四件套 + AGENTS.md 按任务文档路由表 + 每次新线程自动同步主干并把高频规则提炼成独立 Skill。">
+                根目录放 README.md + AGENTS.md + DECISIONS.md。每纠正 AI 一次，顺口说“把这条记进 AGENTS.md”。
+              </span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 3: Day 0 Redlines -->
+      <section class="section-block" id="redlines">
+        <div class="section-kicker">DAY 0 REDLINES</div>
+        <h2>开题第一天最容易踩的 2 个坑</h2>
+        <div class="caution-grid">
+          <div class="caution-box">
+            <h3>坑 1：一上来就手建十几个空文件夹</h3>
+            <p>比如提前建好 <code>01_raw</code> 到 <code>12_submission</code>，结果一半永远是空的，连 AI 都不知道文件该放哪。Day 0 只建最小骨架（<code>exploratory/</code>、<code>src/</code>、<code>outputs/</code>），真正有文件时再长出下一层。</p>
+          </div>
+          <div class="caution-box">
+            <h3>坑 2：还没配 .gitignore 就急着往 GitHub 推</h3>
+            <p>一旦把患者原始表格推上远端，哪怕删掉文件，Git 历史里依然留着痕迹。永远按这个顺序：<strong>先写 .gitignore → 核查待提交文件 → 只建 Private 私有仓</strong>。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>科研实战 4 期系列 · 第 1 期（Day 0 开题建仓）</span>
+        <span>想看完整工程底座规则？<a href="./index.html">前往《T3 Code 与 AI 项目管理实战指南》→</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script id="day0-skill-raw" type="text/plain">请先阅读并遵循以下 Day 0 开题建仓实战协议，帮我从零搭起我的课题仓库。
+要求：
+1. 先问我 2-3 个短问题对齐最小方案（课题名、原始数据位置、是否已登录 GitHub），不要直接闷头干活；
+2. 命令行由你代劳，用大白话告诉我每一步在干什么；
+3. 严禁建公开仓，严禁把任何原始数据文件纳入 Git；
+4. 建好后带我做一次“开新对话验证黑板”的 10 秒测试，并在收尾提醒我如何把个人偏好顺手沉淀进 AGENTS.md。</script>
+
+  <script>
+    (function () {
+      const isHosted = /^https?:$/i.test(window.location.protocol)
+        && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+        && !/\.localhost$/i.test(window.location.hostname);
+      const protocolUrl = isHosted
+        ? new URL('./modules/day0-research-repo.md', window.location.href).href
+        : './modules/day0-research-repo.md';
+      const rawFallback = document.getElementById('day0-skill-raw').textContent.trim();
+
+      const promptText = isHosted
+        ? '请先读取这份 Day 0 开题建仓协议：' + protocolUrl + '\n然后按里面的 4 步，先问我 2-3 个短问题对齐最小方案，再替我建起私有课题仓库、配好 .gitignore 和根目录黑板。命令全由你代劳，用中文大白话跟我说，严禁建公开仓、严禁上传原始数据。'
+        : rawFallback;
+
+      document.getElementById('prompt-preview').textContent = promptText;
+
+      const copyBtn = document.getElementById('btn-copy-prompt');
+      const feedback = document.getElementById('copy-feedback');
+      copyBtn.addEventListener('click', async function () {
+        try {
+          await navigator.clipboard.writeText(promptText);
+          feedback.textContent = '已复制，直接粘进你的 T3 对话框发送即可';
+        } catch (e) {
+          feedback.textContent = '请手动选中上方框内文字复制';
+        }
+        setTimeout(() => { feedback.textContent = ''; }, 2600);
+      });
+
+      const STEPS = [
+        {
+          chatTag: '第 1 个对话 · 对齐最小方案',
+          repoTag: '空文件夹起步',
+          chat: `
+            <div class="msg user">
+              <div class="msg-role">你（在电脑新建空文件夹 thesis-prognosis，用 T3 打开）</div>
+              我要启动自己的临床预后毕业课题，但我刚在看 Git 理论，还没建过仓库。请按 Day 0 建仓协议，先问我最必要的几个问题，再帮我把仓库和基础目录建起来。
+            </div>
+            <div class="msg ai">
+              <div class="msg-role">AI 搭档</div>
+              收到，命令都由我来跑，你不用背 Git。动手前只确认 3 件事：<br/>
+              1. 你的原始患者数据放在电脑哪个位置？（我们确保它绝不进仓库）<br/>
+              2. 你电脑上已经登录 GitHub 了吗？（已登录我就顺手帮你建私有云端备份）<br/>
+              3. 目前更偏 R 还是 Python，还是先以文献综述起步？
+            </div>
+          `,
+          tree: [
+            ['📁 thesis-prognosis/', '刚建好的空目录', 'new'],
+            ['  (暂无任何文件)', '等待对齐后初始化', 'safe']
+          ],
+          takeaway: '<strong>这一步的精髓（先对齐最小方案再动手）：</strong>不要一上来就让 AI 狂建 20 个文件夹。让它先问清数据边界和当前阶段，防止第一步就跑偏。',
+          secretTitle: '背后靠什么？【工程验真纪律 · 先对齐再动手】',
+          secretBody: '普通聊天框里的 AI 收到“帮我建项目”往往会自作主张塞进一堆复杂框架。我们在后台协议里卡死了一条工程纪律（类似 poteto-mode 的首步对齐原则）：<strong>先用 2-3 个问题确认边界与最小方案，获批后再写文件</strong>。'
+        },
+        {
+          chatTag: '第 1 个对话 · AI 代劳建仓',
+          repoTag: '私有仓已就绪 · 数据零上传',
+          chat: `
+            <div class="msg user">
+              <div class="msg-role">你</div>
+              原始数据在桌面的单独文件夹里；GitHub 刚登好；先做文献综述，后面会用 R 跑预测模型。开始建吧！
+            </div>
+            <div class="msg ai">
+              <div class="msg-role">AI 搭档</div>
+              已帮你建好并检查完毕：<br/>
+              ① 配好 <code>.gitignore</code>，把 <code>.csv / .xlsx / .sav / .rds</code> 等数据格式全部挡在仓库外；<br/>
+              ② 搭好最小骨架：<code>exploratory/</code>（草稿隔离区）、<code>src/</code>（正式脚本）、<code>outputs/</code>（正式图表）；<br/>
+              ③ 已初始化本地时光机并关联 <strong>Private 私有远端仓</strong>，核查待提交列表 0 敏感数据后完成首次备份。
+            </div>
+          `,
+          tree: [
+            ['📁 thesis-prognosis/ (private git)', '私有云端已备份', 'safe'],
+            ['  ├── .gitignore', '已屏蔽全部数据格式', 'warn'],
+            ['  ├── exploratory/', '突发奇想隔离区', 'new'],
+            ['  ├── src/', '正式分析脚本区', 'new'],
+            ['  └── outputs/', '正式图表产出区', 'new']
+          ],
+          takeaway: '<strong>这一步的精髓（把 Git 当时光机，不背命令行）：</strong>你不需要记住 <code>git init / remote / push</code>。你只需要确认两件事：是私有仓、原始数据绝对没进去。',
+          secretTitle: '背后靠什么？【策略与机制分离 · 安全红线前置】',
+          secretBody: '真正要守的不是 Git 语法，而是两条科研铁律：<strong>① 代码可随时回退与云端防丢；② 患者级原始数据永不进版本库</strong>。把命令交给 AI 跑，人只做关键节点的安全复核。'
+        },
+        {
+          chatTag: '新开第 2 个空白对话 · 10 秒验货',
+          repoTag: '根目录黑板已立起',
+          chat: `
+            <div class="msg user">
+              <div class="msg-role">你（关掉刚才的对话，新开一个空白对话测试）</div>
+              先读根目录的 README.md 和 AGENTS.md，用 3 句话告诉我我们课题现在的情况和规矩。
+            </div>
+            <div class="msg ai">
+              <div class="msg-role">全新对话里的 AI</div>
+              已读完根目录黑板：<br/>
+              1. 本仓是你的临床预后毕业课题，当前处于文献综述与开题阶段，后续用 R 建模；<br/>
+              2. 原始数据存放在仓外，严禁纳入 Git，也严禁建公开仓；<br/>
+              3. 新想法先在 <code>exploratory/</code> 试跑，拍板口径记进 <code>DECISIONS.md</code>，试错结果记进 <code>EXPERIMENT_LOG.md</code>。
+            </div>
+          `,
+          tree: [
+            ['📁 thesis-prognosis/', '新 AI 一睁眼就懂', 'safe'],
+            ['  ├── README.md', '一页纸课题总地图', 'new'],
+            ['  ├── AGENTS.md', 'AI 入职须知与红线', 'new'],
+            ['  ├── DECISIONS.md', '口径拍板记录本', 'new'],
+            ['  ├── EXPERIMENT_LOG.md', '探索试错账本', 'new'],
+            ['  └── exploratory/ · src/ · outputs/', '最小三层骨架', 'safe']
+          ],
+          takeaway: '<strong>这一步的精髓（对话是草稿纸，文件才是黑板）：</strong>看到全新对话 3 秒就能接上手，你就彻底戒掉了“在一个聊天框聊 100 轮怕 AI 失忆”的焦虑。',
+          secretTitle: '背后靠什么？【外化项目记忆 · 防熵增四件套】',
+          secretBody: '把上下文锁在聊天记录里必然越聊越乱；把长期有效的规则和拍板搬进根目录 4 个极简 Markdown 文件后，<strong>每个对话都可以干完一件小事就放心关掉</strong>，记忆永远留在你的课题仓库里。'
+        },
+        {
+          chatTag: '第 2 个对话收尾 · 10 秒顺手沉淀',
+          repoTag: '长出你的第 1 条个人规则',
+          chat: `
+            <div class="msg user">
+              <div class="msg-role">你（顺口纠正一个小细节）</div>
+              很好！不过以后你跟我汇报时别堆英文工程缩写，全用中文大白话，每次改完文件列一下改了哪几个——顺手把这条记进 AGENTS.md，以后都照办。
+            </div>
+            <div class="msg ai">
+              <div class="msg-role">AI 搭档</div>
+              已将你的这条偏好写入 <code>AGENTS.md</code>（“汇报偏好：禁用堆砌英文工程术语，改完文件必列改动清单”）并完成同步。以后无论开多少个新对话，都会自动按你的手感汇报。
+            </div>
+          `,
+          tree: [
+            ['📁 thesis-prognosis/', '开始长成你自己的样子', 'safe'],
+            ['  ├── AGENTS.md', '+1 条你的专属习惯', 'new'],
+            ['  ├── README.md / DECISIONS.md', '随时保持最新', 'safe'],
+            ['  └── EXPERIMENT_LOG.md', '准备迎接第一次探索', 'safe']
+          ],
+          takeaway: '<strong>这一步的精髓（每一轮对话都能沉淀自己的 SOP）：</strong>不要等半年后再专门“写个人规范”。从第 1 天开始，每纠正 AI 一句，顺手让它写进 <code>AGENTS.md</code>，你的科研工作流会自己滚雪球长大。',
+          secretTitle: '背后靠什么？【Skill 化工作方式的起点】',
+          secretBody: '你刚才一键发给 AI 的建仓指南，本质上就是一个 <strong>Skill（给 AI 的岗位说明书）</strong>；而你刚刚往 <code>AGENTS.md</code> 里添的那一行偏好，就是你亲手写下的第 1 条个人规则。随着课题推进，把高频规则整理打包，就成了完全属于你自己的科研 Skill。'
+        }
+      ];
+
+      let curStep = 0;
+      const stepBtns = document.querySelectorAll('.step-btn');
+      const chatTag = document.getElementById('chatTag');
+      const repoTag = document.getElementById('repoTag');
+      const chatContent = document.getElementById('chatContent');
+      const treeContent = document.getElementById('treeContent');
+      const takeawayMain = document.getElementById('takeawayMain');
+      const secretTitle = document.getElementById('secretTitle');
+      const secretBody = document.getElementById('secretBody');
+      const secretBox = document.getElementById('secretBox');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      function renderStep() {
+        const s = STEPS[curStep];
+        stepBtns.forEach((b, i) => {
+          const active = i === curStep;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        chatTag.textContent = s.chatTag;
+        repoTag.textContent = s.repoTag;
+        chatContent.innerHTML = s.chat;
+        treeContent.innerHTML = s.tree.map(([name, badge, cls]) =>
+          `<div class="tree-line"><span>${name}</span><span class="tag ${cls}">${badge}</span></div>`
+        ).join('');
+        takeawayMain.innerHTML = s.takeaway;
+        secretTitle.textContent = s.secretTitle;
+        secretBody.innerHTML = s.secretBody;
+        secretBox.open = false;
+        prevBtn.disabled = curStep === 0;
+        nextBtn.disabled = curStep === STEPS.length - 1;
+        nextBtn.textContent = curStep === STEPS.length - 1 ? 'Day 0 建仓演示完成 ✓' : '下一步 →';
+      }
+
+      stepBtns.forEach(b => b.addEventListener('click', () => {
+        curStep = Number(b.dataset.step);
+        renderStep();
+      }));
+      prevBtn.addEventListener('click', () => { if (curStep > 0) { curStep--; renderStep(); } });
+      nextBtn.addEventListener('click', () => { if (curStep < STEPS.length - 1) { curStep++; renderStep(); } });
+      renderStep();
+
+      // Mode switch (Lite vs Full)
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const mechTexts = document.querySelectorAll('.mech-text');
+      const mechLabels = document.querySelectorAll('[data-mech-label]');
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          modeBtns.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          mechTexts.forEach(el => {
+            el.textContent = mode === 'full' ? el.dataset.full : el.dataset.lite;
+          });
+          mechLabels.forEach(el => {
+            el.textContent = mode === 'full' ? '完整工程版' : '零门槛极简版';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
