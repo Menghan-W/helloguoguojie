@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 2 课：清洗数据、做探索分析和整理收尾</title>
+  <meta name="description" content="把数据清洗和统计建模分开，先输出冻结分析输入表，再在隔离分支或草稿区放手测试新想法，严格防数据泄露，测试结束明确合并或记账清理。">
+  <meta name="ai-index" content="./llms.txt">
+  <link rel="alternate" type="text/markdown" title="Lesson 02 Protocol" href="./modules/lesson-02-explore-converge.md">
+  <style>
+:root {
+  --bg-canvas: #f4f6f7;
+  --bg-sheet: #ffffff;
+  --bg-subtle: #edf2f2;
+  --bg-code: #f0f4f5;
+  --ink-primary: #141c24;
+  --ink-muted: #4b5866;
+  --border-hairline: #d9e1e5;
+  --border-strong: #bcc8ce;
+  --accent: #0c6b5c;
+  --accent-hover: #095448;
+  --accent-tint: #e4f2ef;
+  --warn-ink: #9e3521;
+  --warn-bg: #fdf2ef;
+  --warn-border: #efc5bc;
+  --ok-ink: #166534;
+  --ok-bg: #ecfdf3;
+  --info-ink: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --radius: 8px;
+  --header-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.header-inner {
+  max-width: 1040px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.wordmark {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.header-nav::-webkit-scrollbar { display: none; }
+
+.header-nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+.header-nav a:hover,
+.header-nav a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 5-Lesson Navigation Strip */
+.series-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.series-item {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.series-item:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.series-item.current {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink-primary);
+}
+
+.series-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.series-item.current .series-num {
+  color: var(--accent);
+}
+
+.series-name {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Sheet */
+.sheet {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 36px 40px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+}
+
+.hero-sub {
+  margin: 0 0 20px;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.96rem;
+}
+
+/* AI Workbench */
+.ai-workbench {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workbench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workbench-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.workbench-tag {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-tint);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.prompt-box {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 11px 14px;
+  color: var(--ink-primary);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.workbench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-primary {
+  appearance: none;
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.text-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 2px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.copy-feedback {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ok-ink);
+}
+
+/* Section Blocks */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: -10px;
+}
+
+.section-block h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.94rem;
+}
+
+/* Walkthrough */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.step-btn {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 150ms ease;
+}
+
+.step-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-btn.active {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.outcome-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.outcome-bar.visible { display: flex; }
+
+.outcome-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.outcome-btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.out-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.out-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 14px;
+}
+
+.pane {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pill-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.msg {
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  line-height: 1.62;
+}
+
+.msg.user {
+  background: var(--accent-tint);
+  border: 1px solid rgba(12, 107, 92, 0.22);
+}
+
+.msg.ai {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+}
+
+.msg-role {
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+.msg.ai .msg-role { color: var(--ink-muted); }
+
+.tree {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.85;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.tree-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.tag {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tag.safe { background: var(--ok-bg); color: var(--ok-ink); }
+.tag.new { background: var(--accent-tint); color: var(--accent); }
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.del { background: var(--warn-bg); color: var(--warn-ink); text-decoration: line-through; }
+
+.theater-foot {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.takeaway-main {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.takeaway-main strong { color: var(--accent); }
+
+details.secret-box {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+details.secret-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+details.secret-box summary::-webkit-details-marker { display: none; }
+details.secret-box summary::after {
+  content: "展开说明";
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+details.secret-box[open] summary::after { content: "收起"; }
+
+.secret-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-hairline);
+  color: var(--ink-muted);
+  line-height: 1.62;
+}
+
+.theater-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.btn-ghost {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Compare Grid */
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.p-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.p-policy {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.p-mech {
+  margin: auto 0 0;
+  padding: 10px 12px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+}
+
+.p-mech-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+/* Command / Reference Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: var(--bg-sheet);
+}
+
+table.data-table th,
+table.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: top;
+}
+
+table.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+table.data-table tr:last-child td { border-bottom: 0; }
+
+/* Caution & Optional Info Boxes */
+.caution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.caution-box {
+  padding: 14px 16px;
+  border: 1px solid var(--warn-border);
+  border-left: 3px solid var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 6px;
+}
+
+.caution-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--warn-ink);
+}
+
+.caution-box p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.optional-box {
+  padding: 16px 18px;
+  border: 1px solid var(--info-border);
+  border-left: 3px solid var(--info-ink);
+  background: var(--info-bg);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.optional-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.optional-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  color: var(--info-ink);
+  border: 1px solid var(--info-border);
+}
+
+.optional-box h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.optional-box p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--ink-primary);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.page-footer a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .series-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-grid,
+  .principles-grid,
+  .caution-grid { grid-template-columns: 1fr; }
+  .sheet { padding: 24px 20px 32px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 16px 14px 56px; }
+  .header-inner { padding: 0 14px; }
+  .hero h1 { font-size: 1.35rem; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="./index.html">科研 AI 协作课程</a>
+      <nav class="header-nav" aria-label="主导航">
+        <a href="./index.html">5 课总目录</a>
+        <a href="./lesson-02-explore.html" class="active">第 2 课</a>
+        <a href="./workflow-guide.html">工程参考手册</a>
+        <a href="./modules/lesson-02-explore-converge.md">本课协议原文</a>
+        <a href="./llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="series-strip" aria-label="5 课目录">
+      <a class="series-item" href="./day0-repo.html"><span class="series-num"><span>第 1 课</span></span><span class="series-name">开题建仓</span></a>
+      <a class="series-item current" href="./lesson-02-explore.html"><span class="series-num"><span>第 2 课</span><span>当前</span></span><span class="series-name">数据与探索收尾</span></a>
+      <a class="series-item" href="./lesson-03-writing.html"><span class="series-num"><span>第 3 课</span></span><span class="series-name">综述写作与转 Word</span></a>
+      <a class="series-item" href="./lesson-04-pstack.html"><span class="series-num"><span>第 4 课</span></span><span class="series-name">poteto 与常用命令</span></a>
+      <a class="series-item" href="./lesson-05-skills.html"><span class="series-num"><span>第 5 课</span></span><span class="series-name">沉淀 Skill 与记忆</span></a>
+    </nav>
+
+    <main class="sheet">
+      <section class="hero">
+        <h1>第 2 课：清洗数据、做探索分析和整理收尾</h1>
+        <p class="hero-sub">做临床预后研究时，最容易把文件夹弄乱的阶段就是“反复试新想法”。这一课演示如何先固定一份清洗好的分析数据，再把突发想法放进隔离区试跑，用客观标准检验结果，最后要么合并进主线，要么记一行账清理草稿。</p>
+
+        <div class="ai-workbench" aria-label="发给 AI 的本课启动指令">
+          <div class="workbench-head">
+            <h2>把本课规则直接交给你的 AI</h2>
+            <span class="workbench-tag">清洗建模分离 · 隔离试跑 · 防数据泄露 · 探索必收尾</span>
+          </div>
+          <div class="prompt-box" id="prompt-preview"></div>
+          <div class="workbench-actions">
+            <button type="button" class="btn-primary" id="btn-copy-prompt">复制这句话发给我的 AI</button>
+            <a class="text-action" href="./modules/lesson-02-explore-converge.md">查看本课 AI 协议原文 (.md)</a>
+            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="walkthrough">
+        <div class="section-kicker">STEP-BY-STEP WALKTHROUGH</div>
+        <h2>真实场景演示：组会后导师突然提了一个新指标，怎么安全试跑并收尾？</h2>
+        <p class="section-lead">场景：你已经跑通了清洗脚本和第一版临床预后模型。今天导师问“要不要把基线认知评分加进模型试试”。按顺序点下面 4 步，看对话现场和文件夹状态怎么变化。</p>
+
+        <div class="stepper" role="tablist" aria-label="第 2 课 4 步演示">
+          <button type="button" class="step-btn active" data-step="0" role="tab" aria-selected="true">
+            <span class="step-num">STEP 01</span>
+            <span class="step-title">先冻结清洗输入，再开隔离区</span>
+          </button>
+          <button type="button" class="step-btn" data-step="1" role="tab" aria-selected="false">
+            <span class="step-num">STEP 02</span>
+            <span class="step-title">防泄露试跑，事实与推测分开报</span>
+          </button>
+          <button type="button" class="step-btn" data-step="2" role="tab" aria-selected="false">
+            <span class="step-num">STEP 03</span>
+            <span class="step-title">人来拍板：合并主线或记账清理</span>
+          </button>
+          <button type="button" class="step-btn" data-step="3" role="tab" aria-selected="false">
+            <span class="step-num">STEP 04</span>
+            <span class="step-title">顺手把本次教训写进规则</span>
+          </button>
+        </div>
+
+        <div class="outcome-bar" id="outcomeBar">
+          <span class="outcome-label">第 3 步支持切换两种真实结局，对比看怎么清理现场：</span>
+          <div class="outcome-btns" id="outcomeBtns"></div>
+        </div>
+
+        <div class="stage-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span>左侧：T3 对话现场</span>
+              <span class="pill-tag" id="chatTag"></span>
+            </div>
+            <div id="chatContent"></div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span>右侧：课题文件夹实时状态</span>
+              <span class="pill-tag" id="repoTag"></span>
+            </div>
+            <div class="tree" id="treeContent"></div>
+          </div>
+        </div>
+
+        <div class="theater-foot">
+          <p class="takeaway-main" id="takeawayMain"></p>
+          <details class="secret-box" id="secretBox">
+            <summary id="secretTitle"></summary>
+            <div class="secret-body" id="secretBody"></div>
+          </details>
+          <div class="theater-nav">
+            <button type="button" class="btn-ghost" id="prevBtn">上一步</button>
+            <button type="button" class="btn-primary" id="nextBtn">下一步</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="principles">
+        <div class="compare-head">
+          <div>
+            <div class="section-kicker">POLICY VS MECHANISM</div>
+            <h2>本课最重要的 3 条具体做法</h2>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="实现深度切换">
+            <button type="button" class="mode-btn active" data-mode="lite" role="tab" aria-selected="true">零门槛极简版</button>
+            <button type="button" class="mode-btn" data-mode="full" role="tab" aria-selected="false">完整工程版</button>
+          </div>
+        </div>
+
+        <div class="principles-grid">
+          <article class="p-card">
+            <h3>1. 先产出冻结输入和变量表</h3>
+            <p class="p-policy">清洗脚本只做字段整理和缺失编码核对，不混入模型拟合。下游所有统计脚本都只读取同一份固定输入。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="清洗脚本输出干净的 data_clean.csv 和一份 variable_dictionary.csv，之后做模型只读这份表，不手改原表。"
+                    data-full="建立只读冻结目录和字段角色说明表（主键、协变量、结局、仅审计字段），由单一构建入口生成并做字段一致性校验。">
+                清洗脚本输出干净的 data_clean.csv 和一份 variable_dictionary.csv，之后做模型只读这份表，不手改原表。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>2. 统计建模和画图分开写</h3>
+            <p class="p-policy">分析脚本只负责算数字并保存干净的 CSV 结果表，画图脚本只读结果表出图，调字体配色时不用重跑耗时模型。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="每个脚本控制在 100 到 500 行，顶部集中放参数，结尾导出结果 CSV；画图另外新建单独脚本读取 CSV。"
+                    data-full="遵守 research-code 四段线性结构，写完运行静态检查脚本拦截硬编码绝对路径、静默吞错和画图混写。">
+                每个脚本控制在 100 到 500 行，顶部集中放参数，结尾导出结果 CSV；画图另外新建单独脚本读取 CSV。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>3. 探索结束必须合并或记账清理</h3>
+            <p class="p-policy">科研中大多数探索最后都会放弃。记下一行原因再清掉草稿，主目录不留垃圾，三个月后也能立刻查到试过什么。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="在 exploratory/ 里试跑；留下的代码整理进 src/，放弃的在 EXPERIMENT_LOG.md 写一行原因并移出工作区。"
+                    data-full="在独立 Git Worktree 分支试跑；采纳则开 PR 合并并自动归档线程，放弃则记账、打附注 Git Tag 后执行 git rm 清理。">
+                在 exploratory/ 里试跑；留下的代码整理进 src/，放弃的在 EXPERIMENT_LOG.md 写一行原因并移出工作区。
+              </span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" id="redlines">
+        <div class="section-kicker">COMMON MISTAKES</div>
+        <h2>数据分析阶段最常见的 2 个硬伤</h2>
+        <div class="caution-grid">
+          <div class="caution-box">
+            <h3>硬伤 1：切分训练集之前对全表做插补和标准化</h3>
+            <p>把全样本的均值、标准差或缺失插补模型提前泄露到验证集，会让交叉验证指标虚高。所有预处理必须放进每一折的训练集中拟合，再应用到对应验证折。</p>
+          </div>
+          <div class="caution-box">
+            <h3>硬伤 2：让 AI 顺着偶然显著的小样本结果编机制故事</h3>
+            <p>AI 倾向于迎合你的预期，把探索性亚组差异写成“证明某机制”。必须在规则里禁用断言词，强迫它把统计数字和替代解释分开汇报。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a href="./day0-repo.html">上一课：第 1 课 开题建仓</a>
+        <a href="./lesson-03-writing.html">下一课：第 3 课 综述写作与转 Word</a>
+      </footer>
+    </main>
+  </div>
+
+  <script id="lesson-config" type="application/json">
+  {
+    "protocolPath": "./modules/lesson-02-explore-converge.md",
+    "hostedPromptTemplate": "请先读取第 2 课科研分析与探索收尾协议：{{URL}}\n以后帮我清洗数据、编写探索脚本或汇报统计结果时，按里面的四项边界执行：先读取 README 和变量说明表，新想法只在隔离区试跑，预处理严格在交叉验证折内完成，汇报结果把实测数字和替代解释分开写。",
+    "localFallbackPrompt": "请按以下规则协助我做科研数据分析：\n1. 数据清洗与统计建模分离，先输出冻结清洗表和变量说明表；\n2. 新想法只在 exploratory/ 或独立分支试跑，不直接改主线脚本；\n3. 缺失插补和标准化严格在交叉验证折内完成，汇报结果把实测统计数字和替代解释分开写，禁用“证明”“实锤”；\n4. 测试结束后，采纳的合并进主线并记录 DECISIONS.md，放弃的在 EXPERIMENT_LOG.md 记一行原因并清理临时文件。",
+    "doneLabel": "第 2 课演示完成",
+    "steps": [
+      {
+        "chatTag": "隔离分支 · 先核对冻结口径",
+        "repoTag": "主线未动 · 隔离区新建",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你（新开一个独立 Worktree 对话）</div>导师想测试把基线认知评分加进预后模型的效果。请先读 DECISIONS.md 和变量说明表，基于冻结后的分析输入表，在 exploratory/ 里写一个独立试跑脚本对比交叉验证表现，不要改 src/ 里的主线代码。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已核对 DECISIONS.md 与 variable_dictionary.csv。主线模型 src/02_prognosis_model.R 保持不变。已在 exploratory/test_cognition.R 新建独立脚本，缺失插补与标准化均设置在 5 折交叉验证训练折内部完成。</div>",
+        "tree": [
+          ["data_frozen/analysis_input.csv", "只读冻结输入", "safe"],
+          ["data_frozen/variable_dictionary.csv", "字段角色说明", "safe"],
+          ["src/02_prognosis_model.R", "主线原样未动", "safe"],
+          ["exploratory/test_cognition.R", "新建隔离试跑", "new"]
+        ],
+        "takeaway": "<strong>要点：</strong>先把清洗后的分析输入固定下来，再把新想法放进隔离区测试。这样试错失败也不会破坏原本能跑通的主线代码。",
+        "secretTitle": "背后的工作机制（清洗建模分离 + 探索隔离）",
+        "secretBody": "把原始数据清洗和统计探索拆成两层，可以避免每次试一个新变量都顺手改动清洗口径。脚本本身遵守顶部集中配置、分步骤显式调用和输出 CSV 结果表，不把画图代码混进统计脚本。"
+      },
+      {
+        "chatTag": "客观汇报 · 事实与推测分栏",
+        "repoTag": "输出临时对比表",
+        "chat": "<div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div><strong>实测统计结果：</strong>基线认知完整样本为 168 例，比主线减少 42 例缺失样本。加入认知评分后，5 折交叉验证 AUC 从 0.712 变为 0.724，差值为 0.012，95% 置信区间跨越 0；校准曲线斜率未见明显改善。<br/><strong>风险与替代解释：</strong>认知变量缺失率达 20%，完整病例分析存在样本选择偏倚可能；样本量缩水后指标波动增大。当前属于探索性描述，不能得出“认知显著提升预后预测”的结论。</div><div class=\"msg user\"><div class=\"msg-role\">你</div>看数字很清楚，提升幅度小还损失了 20% 样本。</div>",
+        "tree": [
+          ["src/02_prognosis_model.R", "仍未受影响", "safe"],
+          ["exploratory/test_cognition.R", "试跑完成", "warn"],
+          ["outputs/tmp_cognition_auc.csv", "临时对比表", "warn"]
+        ],
+        "takeaway": "<strong>要点：</strong>把实测数字、缺失比例和竞争性解释摊开放在一起，人只需要两分钟就能做出客观判断，不会被好听的故事带偏。",
+        "secretTitle": "背后的工作机制（客观克制铁律 / Anti-HARKing）",
+        "secretBody": "规则里明确禁用“证明”“实锤”类措辞，强制区分观测事实与候选解释，对小样本或缺失子集必须主动列出选择偏倚、均值回归和多重比较等替代解释。"
+      },
+      {
+        "outcomes": [
+          {
+            "label": "结局 A：放弃该方向（最常见）",
+            "chatTag": "探索结案 · 记账并清理",
+            "repoTag": "主线干净 · 零草稿残留",
+            "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>损失 20% 样本且提升跨 0，放弃这个方向。在 EXPERIMENT_LOG.md 记一行原因，打个标签留底后把临时脚本和临时表清掉。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已完成收尾：在 EXPERIMENT_LOG.md 新增一行记录（n=168，AUC 差值 0.012 跨 0，因缺失率高放弃，状态 Dropped），已打附注 Git 标签留底，并清理了 exploratory/test_cognition.R 与临时输出表。</div>",
+            "tree": [
+              ["EXPERIMENT_LOG.md", "新增 1 行放弃记录", "new"],
+              ["src/02_prognosis_model.R", "主线保持原样", "safe"],
+              ["exploratory/test_cognition.R", "已清理删除", "del"],
+              ["outputs/tmp_cognition_auc.csv", "已清理删除", "del"]
+            ],
+            "takeaway": "<strong>要点：</strong>放弃的实验也要记下一行原因再清草稿。三个月后导师或审稿人再问起“为什么没加认知变量”，翻开 EXPERIMENT_LOG.md 三秒就能拿出当时实测的数字。",
+            "secretTitle": "背后的工作机制（探索轮次结案三步）",
+            "secretBody": "每轮探索结束按固定顺序收尾：记 1 行进 EXPERIMENT_LOG.md，打附注 Git 标签保留历史可追溯性，然后用 git rm 清空工作区草稿。没用 Git 时也可以记完账把废稿移进 archive/ 目录。"
+          },
+          {
+            "label": "结局 B：确认采纳并合入主线",
+            "chatTag": "PR 合并 · 更新正式口径",
+            "repoTag": "主线已升级 · 临时文件已清",
+            "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>假设另一项完整度高的指标带来了稳健提升，确认采纳。把正式代码整理进 src/，在 DECISIONS.md 记下新口径，删掉临时脚本并开 PR。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已完成整合：正式代码已更新至 src/02_prognosis_model.R 并重跑通过；DECISIONS.md 新增口径记录；EXPERIMENT_LOG.md 标记为 Adopted；临时草稿已清空并创建 PR，合并后即可归档本对话。</div>",
+            "tree": [
+              ["DECISIONS.md", "记录新采用口径", "new"],
+              ["EXPERIMENT_LOG.md", "新增 1 行采纳记录", "new"],
+              ["src/02_prognosis_model.R", "主线正式更新", "safe"],
+              ["exploratory/test_*.R", "临时文件已清", "del"]
+            ],
+            "takeaway": "<strong>要点：</strong>只有经过核验并由你拍板的改动才进入主线目录，同步更新决策记录并清理临时文件，保证主线始终只有一套有效版本。",
+            "secretTitle": "背后的工作机制（主干准入门禁）",
+            "secretBody": "合入主线前核对四件事：脚本已重跑通过、新口径已记进 DECISIONS.md、临时试跑文件已清理、未夹带任何原始患者数据。"
+          }
+        ]
+      },
+      {
+        "chatTag": "收尾微动作 · 顺手更新规则",
+        "repoTag": "AGENTS.md 新增一条规则",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>刚发现缺失率超过 15% 的变量如果直接做完整病例分析很影响样本量。把这条写进 AGENTS.md：以后任何变量缺失超过 15% 时，先向我报告缺失分布，不要直接删样本跑模型。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已将这条检查要求写入 AGENTS.md 的数据分析注意事项中。以后每次开新对话跑模型前都会自动先检查变量缺失率。</div>",
+        "tree": [
+          ["AGENTS.md", "新增缺失率检查规则", "new"],
+          ["EXPERIMENT_LOG.md", "已更新", "safe"],
+          ["src/02_prognosis_model.R", "干净稳定", "safe"]
+        ],
+        "takeaway": "<strong>要点：</strong>每次分析踩到一个小坑，花 10 秒让 AI 写进 AGENTS.md，下一次就不会再犯同样的错。",
+        "secretTitle": "背后的工作机制（每轮对话持续沉淀）",
+        "secretBody": "好用的课题规则不是第一天全想出来的，而是在每一次真实分析中发现边界条件后逐条补充进 AGENTS.md 的。"
+      }
+    ]
+  }
+  </script>
+  <script>
+(function () {
+  const cfgEl = document.getElementById('lesson-config');
+  if (!cfgEl) return;
+  const cfg = JSON.parse(cfgEl.textContent);
+
+  // 1. Prompt builder & copy button
+  const promptBox = document.getElementById('prompt-preview');
+  const copyBtn = document.getElementById('btn-copy-prompt');
+  const feedback = document.getElementById('copy-feedback');
+
+  const isHosted = /^https?:$/i.test(window.location.protocol)
+    && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+    && !/\.localhost$/i.test(window.location.hostname);
+
+  const protocolUrl = isHosted
+    ? new URL(cfg.protocolPath, window.location.href).href
+    : cfg.protocolPath;
+
+  const promptText = isHosted
+    ? cfg.hostedPromptTemplate.replace('{{URL}}', protocolUrl)
+    : cfg.localFallbackPrompt;
+
+  if (promptBox) promptBox.textContent = promptText;
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(promptText);
+        if (feedback) feedback.textContent = '已复制，直接粘贴进 T3 对话框发送即可';
+      } catch (e) {
+        if (feedback) feedback.textContent = '请手动选中上方文本框内容复制';
+      }
+      setTimeout(function () { if (feedback) feedback.textContent = ''; }, 2600);
+    });
+  }
+
+  // 2. Walkthrough stepper (supports optional outcome toggle on any step)
+  const steps = cfg.steps || [];
+  let curStep = 0;
+  let curOutcome = 0;
+
+  const stepBtns = document.querySelectorAll('.step-btn');
+  const outcomeBar = document.getElementById('outcomeBar');
+  const outcomeBtnsWrap = document.getElementById('outcomeBtns');
+  const chatTag = document.getElementById('chatTag');
+  const repoTag = document.getElementById('repoTag');
+  const chatContent = document.getElementById('chatContent');
+  const treeContent = document.getElementById('treeContent');
+  const takeawayMain = document.getElementById('takeawayMain');
+  const secretTitle = document.getElementById('secretTitle');
+  const secretBody = document.getElementById('secretBody');
+  const secretBox = document.getElementById('secretBox');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function renderStep() {
+    if (!steps.length) return;
+    const raw = steps[curStep];
+    const hasOutcomes = Array.isArray(raw.outcomes) && raw.outcomes.length > 0;
+    const s = hasOutcomes ? raw.outcomes[curOutcome] || raw.outcomes[0] : raw;
+
+    stepBtns.forEach(function (b, i) {
+      const active = i === curStep;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    if (outcomeBar && outcomeBtnsWrap) {
+      outcomeBar.classList.toggle('visible', hasOutcomes);
+      if (hasOutcomes) {
+        outcomeBtnsWrap.innerHTML = raw.outcomes.map(function (o, idx) {
+          return '<button type="button" class="out-btn' + (idx === curOutcome ? ' active' : '') + '" data-outcome-idx="' + idx + '">' + o.label + '</button>';
+        }).join('');
+        outcomeBtnsWrap.querySelectorAll('.out-btn').forEach(function (ob) {
+          ob.addEventListener('click', function () {
+            curOutcome = Number(ob.dataset.outcomeIdx);
+            renderStep();
+          });
+        });
+      }
+    }
+
+    if (chatTag) chatTag.textContent = s.chatTag;
+    if (repoTag) repoTag.textContent = s.repoTag;
+    if (chatContent) chatContent.innerHTML = s.chat;
+    if (treeContent) {
+      treeContent.innerHTML = s.tree.map(function (row) {
+        return '<div class="tree-line"><span>' + row[0] + '</span><span class="tag ' + row[2] + '">' + row[1] + '</span></div>';
+      }).join('');
+    }
+    if (takeawayMain) takeawayMain.innerHTML = s.takeaway;
+    if (secretTitle) secretTitle.textContent = s.secretTitle;
+    if (secretBody) secretBody.innerHTML = s.secretBody;
+    if (secretBox) secretBox.open = false;
+
+    if (prevBtn) prevBtn.disabled = curStep === 0;
+    if (nextBtn) {
+      nextBtn.disabled = curStep === steps.length - 1;
+      nextBtn.textContent = curStep === steps.length - 1 ? (cfg.doneLabel || '演示完成') : '下一步';
+    }
+  }
+
+  stepBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      curStep = Number(b.dataset.step);
+      curOutcome = 0;
+      renderStep();
+    });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      if (curStep > 0) { curStep--; curOutcome = 0; renderStep(); }
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      if (curStep < steps.length - 1) { curStep++; curOutcome = 0; renderStep(); }
+    });
+  }
+  renderStep();
+
+  // 3. Mode switch (Lite vs Full)
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  const mechTexts = document.querySelectorAll('.mech-text');
+  const mechLabels = document.querySelectorAll('[data-mech-label]');
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const mode = btn.dataset.mode;
+      modeBtns.forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      mechTexts.forEach(function (el) {
+        el.textContent = mode === 'full' ? el.dataset.full : el.dataset.lite;
+      });
+      mechLabels.forEach(function (el) {
+        el.textContent = mode === 'full' ? '完整工程版' : '零门槛极简版';
+      });
+    });
+  });
+})();
+
+  </script>
+</body>
+</html>

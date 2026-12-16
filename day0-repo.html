@@ -116,7 +116,7 @@
     /* Series Roadmap Strip */
     .series-strip {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -127,9 +127,16 @@
       padding: 10px 12px;
       font-size: 0.8125rem;
       color: var(--ink-muted);
+      text-decoration: none;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      transition: border-color 150ms ease;
+    }
+
+    .series-item:hover {
+      border-color: var(--accent);
+      color: var(--ink-primary);
     }
 
     .series-item.current {
@@ -677,35 +684,40 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="./day0-repo.html">AI 科研协作实战系列</a>
+      <a class="wordmark" href="./index.html">科研 AI 协作课程</a>
       <nav class="header-nav" aria-label="主导航">
-        <a href="./day0-repo.html" class="active">第 1 期：Day 0 建仓</a>
-        <a href="./index.html">工程底座完整手册</a>
-        <a href="./modules/day0-research-repo.md">本期 Skill 原文</a>
+        <a href="./index.html">5 课总目录</a>
+        <a href="./day0-repo.html" class="active">第 1 课</a>
+        <a href="./workflow-guide.html">工程参考手册</a>
+        <a href="./modules/day0-research-repo.md">本课协议原文</a>
         <a href="./llms.txt">llms.txt</a>
       </nav>
     </div>
   </header>
 
   <div class="container">
-    <!-- 4-Part Lifecycle Roadmap -->
-    <nav class="series-strip" aria-label="4 期科研全生命周期路线">
-      <div class="series-item current">
-        <span class="series-num"><span>第 1 期</span><span>● 本期</span></span>
-        <span class="series-name">Day 0 开题建仓</span>
-      </div>
-      <div class="series-item">
-        <span class="series-num"><span>第 2 期</span><span>筹备中</span></span>
-        <span class="series-name">文献综述与定口径</span>
-      </div>
-      <div class="series-item">
-        <span class="series-num"><span>第 3 期</span><span>筹备中</span></span>
-        <span class="series-name">突发想法：探索→收束</span>
-      </div>
-      <div class="series-item">
-        <span class="series-num"><span>第 4 期</span><span>筹备中</span></span>
-        <span class="series-name">建模、出图与写论文</span>
-      </div>
+    <!-- 5-Lesson Roadmap -->
+    <nav class="series-strip" aria-label="5 课目录">
+      <a class="series-item current" href="./day0-repo.html">
+        <span class="series-num"><span>第 1 课</span><span>当前</span></span>
+        <span class="series-name">开题建仓</span>
+      </a>
+      <a class="series-item" href="./lesson-02-explore.html">
+        <span class="series-num"><span>第 2 课</span></span>
+        <span class="series-name">数据与探索收尾</span>
+      </a>
+      <a class="series-item" href="./lesson-03-writing.html">
+        <span class="series-num"><span>第 3 课</span></span>
+        <span class="series-name">综述写作与转 Word</span>
+      </a>
+      <a class="series-item" href="./lesson-04-pstack.html">
+        <span class="series-num"><span>第 4 课</span></span>
+        <span class="series-name">poteto 与常用命令</span>
+      </a>
+      <a class="series-item" href="./lesson-05-skills.html">
+        <span class="series-num"><span>第 5 课</span></span>
+        <span class="series-name">沉淀 Skill 与记忆</span>
+      </a>
     </nav>
 
     <main class="sheet">
@@ -856,8 +868,8 @@
       </section>
 
       <footer class="page-footer">
-        <span>科研实战 4 期系列 · 第 1 期（Day 0 开题建仓）</span>
-        <span>想看完整工程底座规则？<a href="./index.html">前往《T3 Code 与 AI 项目管理实战指南》→</a></span>
+        <a href="./index.html">返回 5 课总目录</a>
+        <a href="./lesson-02-explore.html">下一课：第 2 课 数据与探索收尾</a>
       </footer>
     </main>
   </div>

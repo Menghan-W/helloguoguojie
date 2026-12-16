@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 4 课：在科研里使用 poteto-mode 和常用 pstack 命令</title>
+  <meta name="description" content="不必学习全部 60 个命令：掌握 poteto-mode 的三条工作纪律、科研最常用的 5 个 pstack 命令（/reframe、/interrogate、/bro、/unslop、/recall），以及单模型缓存习惯。">
+  <meta name="ai-index" content="./llms.txt">
+  <link rel="alternate" type="text/markdown" title="Lesson 04 Protocol" href="./modules/lesson-04-poteto-pstack.md">
+  <style>
+:root {
+  --bg-canvas: #f4f6f7;
+  --bg-sheet: #ffffff;
+  --bg-subtle: #edf2f2;
+  --bg-code: #f0f4f5;
+  --ink-primary: #141c24;
+  --ink-muted: #4b5866;
+  --border-hairline: #d9e1e5;
+  --border-strong: #bcc8ce;
+  --accent: #0c6b5c;
+  --accent-hover: #095448;
+  --accent-tint: #e4f2ef;
+  --warn-ink: #9e3521;
+  --warn-bg: #fdf2ef;
+  --warn-border: #efc5bc;
+  --ok-ink: #166534;
+  --ok-bg: #ecfdf3;
+  --info-ink: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --radius: 8px;
+  --header-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.header-inner {
+  max-width: 1040px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.wordmark {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.header-nav::-webkit-scrollbar { display: none; }
+
+.header-nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+.header-nav a:hover,
+.header-nav a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 5-Lesson Navigation Strip */
+.series-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.series-item {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.series-item:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.series-item.current {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink-primary);
+}
+
+.series-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.series-item.current .series-num {
+  color: var(--accent);
+}
+
+.series-name {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Sheet */
+.sheet {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 36px 40px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+}
+
+.hero-sub {
+  margin: 0 0 20px;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.96rem;
+}
+
+/* AI Workbench */
+.ai-workbench {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workbench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workbench-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.workbench-tag {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-tint);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.prompt-box {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 11px 14px;
+  color: var(--ink-primary);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.workbench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-primary {
+  appearance: none;
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.text-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 2px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.copy-feedback {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ok-ink);
+}
+
+/* Section Blocks */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: -10px;
+}
+
+.section-block h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.94rem;
+}
+
+/* Walkthrough */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.step-btn {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 150ms ease;
+}
+
+.step-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-btn.active {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.outcome-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.outcome-bar.visible { display: flex; }
+
+.outcome-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.outcome-btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.out-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.out-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 14px;
+}
+
+.pane {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pill-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.msg {
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  line-height: 1.62;
+}
+
+.msg.user {
+  background: var(--accent-tint);
+  border: 1px solid rgba(12, 107, 92, 0.22);
+}
+
+.msg.ai {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+}
+
+.msg-role {
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+.msg.ai .msg-role { color: var(--ink-muted); }
+
+.tree {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.85;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.tree-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.tag {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tag.safe { background: var(--ok-bg); color: var(--ok-ink); }
+.tag.new { background: var(--accent-tint); color: var(--accent); }
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.del { background: var(--warn-bg); color: var(--warn-ink); text-decoration: line-through; }
+
+.theater-foot {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.takeaway-main {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.takeaway-main strong { color: var(--accent); }
+
+details.secret-box {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+details.secret-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+details.secret-box summary::-webkit-details-marker { display: none; }
+details.secret-box summary::after {
+  content: "展开说明";
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+details.secret-box[open] summary::after { content: "收起"; }
+
+.secret-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-hairline);
+  color: var(--ink-muted);
+  line-height: 1.62;
+}
+
+.theater-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.btn-ghost {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Compare Grid */
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.p-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.p-policy {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.p-mech {
+  margin: auto 0 0;
+  padding: 10px 12px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+}
+
+.p-mech-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+/* Command / Reference Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: var(--bg-sheet);
+}
+
+table.data-table th,
+table.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: top;
+}
+
+table.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+table.data-table tr:last-child td { border-bottom: 0; }
+
+/* Caution & Optional Info Boxes */
+.caution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.caution-box {
+  padding: 14px 16px;
+  border: 1px solid var(--warn-border);
+  border-left: 3px solid var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 6px;
+}
+
+.caution-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--warn-ink);
+}
+
+.caution-box p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.optional-box {
+  padding: 16px 18px;
+  border: 1px solid var(--info-border);
+  border-left: 3px solid var(--info-ink);
+  background: var(--info-bg);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.optional-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.optional-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  color: var(--info-ink);
+  border: 1px solid var(--info-border);
+}
+
+.optional-box h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.optional-box p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--ink-primary);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.page-footer a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .series-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-grid,
+  .principles-grid,
+  .caution-grid { grid-template-columns: 1fr; }
+  .sheet { padding: 24px 20px 32px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 16px 14px 56px; }
+  .header-inner { padding: 0 14px; }
+  .hero h1 { font-size: 1.35rem; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="./index.html">科研 AI 协作课程</a>
+      <nav class="header-nav" aria-label="主导航">
+        <a href="./index.html">5 课总目录</a>
+        <a href="./lesson-04-pstack.html" class="active">第 4 课</a>
+        <a href="./workflow-guide.html">工程参考手册</a>
+        <a href="./modules/lesson-04-poteto-pstack.md">本课协议原文</a>
+        <a href="./llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="series-strip" aria-label="5 课目录">
+      <a class="series-item" href="./day0-repo.html"><span class="series-num"><span>第 1 课</span></span><span class="series-name">开题建仓</span></a>
+      <a class="series-item" href="./lesson-02-explore.html"><span class="series-num"><span>第 2 课</span></span><span class="series-name">数据与探索收尾</span></a>
+      <a class="series-item" href="./lesson-03-writing.html"><span class="series-num"><span>第 3 课</span></span><span class="series-name">综述写作与转 Word</span></a>
+      <a class="series-item current" href="./lesson-04-pstack.html"><span class="series-num"><span>第 4 课</span><span>当前</span></span><span class="series-name">poteto 与常用命令</span></a>
+      <a class="series-item" href="./lesson-05-skills.html"><span class="series-num"><span>第 5 课</span></span><span class="series-name">沉淀 Skill 与记忆</span></a>
+    </nav>
+
+    <main class="sheet">
+      <section class="hero">
+        <h1>第 4 课：在科研里使用 poteto-mode 和常用 pstack 命令</h1>
+        <p class="hero-sub">pstack 里有 60 个工程技能，普通科研日常根本不需要全装或全背。这一课只挑出真正高频救命的三条 poteto-mode 纪律、5 个随时能用的斜杠命令，以及 T3 里的单模型省钱习惯。</p>
+
+        <div class="ai-workbench" aria-label="发给 AI 的本课启动指令">
+          <div class="workbench-head">
+            <h2>把本课工作纪律交给你的 AI（未装 pstack 也能用）</h2>
+            <span class="workbench-tag">poteto-mode 三条纪律 · 5 个高频命令 · 单模型缓存</span>
+          </div>
+          <div class="prompt-box" id="prompt-preview"></div>
+          <div class="workbench-actions">
+            <button type="button" class="btn-primary" id="btn-copy-prompt">复制这句话发给我的 AI</button>
+            <a class="text-action" href="./modules/lesson-04-poteto-pstack.md">查看本课 AI 协议原文 (.md)</a>
+            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="commands">
+        <div class="section-kicker">FIVE DAILY COMMANDS</div>
+        <h2>科研日常最常用的 5 个命令速查</h2>
+        <p class="section-lead">不需要记全部命令。遇到下面 5 种具体卡点时，在句子末尾加上对应命令（或者直接按最后一列的大白话告诉 AI）即可。</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>命令</th>
+                <th>什么时候用</th>
+                <th>解决什么问题</th>
+                <th>未装 pstack 时的平替说法</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/reframe</code></td>
+                <td>心里有模糊想法，但说不清该怎么归类和拆解</td>
+                <td>给出专业领域里的标准术语与真实参考做法，帮你想透问题的本质</td>
+                <td>“先别急着写方案，帮我拆清这个需求在专业上叫什么问题，给几个真实参考做法。”</td>
+              </tr>
+              <tr>
+                <td><code>/interrogate</code></td>
+                <td>开题设计、分析计划或论文框架刚定完，怕有盲区</td>
+                <td>由 AI 逐条追问假设、混杂因素、样本量和替代解释，提前暴露漏洞</td>
+                <td>“请从严苛方法学专家的角度逐条追问我这个方案的漏洞和边界假设，别客气。”</td>
+              </tr>
+              <tr>
+                <td><code>/bro</code></td>
+                <td>AI 回了一堆抽象词、英文缩写或工程术语，看不明白</td>
+                <td>去掉行话，用普通人聊天的平实语言把上一条重新讲一遍</td>
+                <td>“别用术语和缩写，用大白话把刚才那段重新说一遍。”</td>
+              </tr>
+              <tr>
+                <td><code>/unslop</code></td>
+                <td>写完草稿、汇报或教程，读起来像机器生成的模板文</td>
+                <td>删掉空洞修饰词、抽象比喻、破折号和客套开头，改成具体平实的句子</td>
+                <td>“删掉这段文字里的空话、比喻和客套词，改成一句一个意思的平实中文。”</td>
+              </tr>
+              <tr>
+                <td><code>/recall</code></td>
+                <td>忙完临床轮转隔了一周再开电脑，忘了上次干到哪</td>
+                <td>自动核对最近的提交记录、未合并分支和项目文档，用几行交代进度</td>
+                <td>“先查一下 git log、当前分支和 README，用 5 行告诉我上次做到哪、下一步干嘛。”</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-block" id="walkthrough">
+        <div class="section-kicker">STEP-BY-STEP WALKTHROUGH</div>
+        <h2>真实场景演示：这几招在一天科研里是怎么串起来用的？</h2>
+        <p class="section-lead">场景：你隔了 5 天重新打开毕业课题，要检查刚写完的预后分析方案并把草稿改干净。点下面 4 步看完整过程。</p>
+
+        <div class="stepper" role="tablist" aria-label="第 4 课 4 步演示">
+          <button type="button" class="step-btn active" data-step="0" role="tab" aria-selected="true">
+            <span class="step-num">STEP 01</span>
+            <span class="step-title">用 /recall 5 秒捡回上周进度</span>
+          </button>
+          <button type="button" class="step-btn" data-step="1" role="tab" aria-selected="false">
+            <span class="step-num">STEP 02</span>
+            <span class="step-title">用 /interrogate 逼出方案硬伤</span>
+          </button>
+          <button type="button" class="step-btn" data-step="2" role="tab" aria-selected="false">
+            <span class="step-num">STEP 03</span>
+            <span class="step-title">按 poteto 纪律改代码并实测</span>
+          </button>
+          <button type="button" class="step-btn" data-step="3" role="tab" aria-selected="false">
+            <span class="step-num">STEP 04</span>
+            <span class="step-title">用 /unslop 删掉汇报里的空话</span>
+          </button>
+        </div>
+
+        <div class="stage-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span>左侧：T3 对话现场</span>
+              <span class="pill-tag" id="chatTag"></span>
+            </div>
+            <div id="chatContent"></div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span>右侧：实时工作状态</span>
+              <span class="pill-tag" id="repoTag"></span>
+            </div>
+            <div class="tree" id="treeContent"></div>
+          </div>
+        </div>
+
+        <div class="theater-foot">
+          <p class="takeaway-main" id="takeawayMain"></p>
+          <details class="secret-box" id="secretBox">
+            <summary id="secretTitle"></summary>
+            <div class="secret-body" id="secretBody"></div>
+          </details>
+          <div class="theater-nav">
+            <button type="button" class="btn-ghost" id="prevBtn">上一步</button>
+            <button type="button" class="btn-primary" id="nextBtn">下一步</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="principles">
+        <div class="compare-head">
+          <div>
+            <div class="section-kicker">POLICY VS MECHANISM</div>
+            <h2>poteto-mode 真正值钱的 3 条习惯</h2>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="实现深度切换">
+            <button type="button" class="mode-btn active" data-mode="lite" role="tab" aria-selected="true">零门槛极简版</button>
+            <button type="button" class="mode-btn" data-mode="full" role="tab" aria-selected="false">完整工程版</button>
+          </div>
+        </div>
+
+        <div class="principles-grid">
+          <article class="p-card">
+            <h3>1. 先确认最小方案再动手</h3>
+            <p class="p-policy">在 AI 动键盘改 10 个文件之前，先花 30 秒核对目标和最小改动范围，能省掉大量返工。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="在 AGENTS.md 里加一句：涉及改多文件或跑重模型前，先用 3 行列出最小方案，等我确认再动手。"
+                    data-full="启用 poteto-mode，收到复杂任务自动先给目标与最小实现路径，存在设计分叉时主动发起简短澄清。">
+                在 AGENTS.md 里加一句：涉及改多文件或跑重模型前，先用 3 行列出最小方案，等我确认再动手。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>2. 实测与猜测严格分清</h3>
+            <p class="p-policy">AI 最危险的毛病是把没运行过的推测说得像已经跑通的事实。必须强制标出证据来源。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="要求 AI 每次汇报只把实际运行输出和读到的文件当事实，没有亲手跑过的必须注明“未运行验证”。"
+                    data-full="按 poteto-mode 纪律给关键判断标注实测（measured）、推断（inferred）或猜测（guess），能跑校验绝不推给人。">
+                要求 AI 每次汇报只把实际运行输出和读到的文件当事实，没有亲手跑过的必须注明“未运行验证”。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>3. 单对话固定用单个模型</h3>
+            <p class="p-policy">在同一个长对话里频繁切不同模型会让上下文缓存全部失效，每次切换都要重算前面几万字。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="开一个对话就从头到尾用同一个主力模型跑完，不在中间来回换模型。"
+                    data-full="主会话禁用双模型来回切换，需要交叉审稿或换视角时单独派异构子代理在隔离上下文完成。">
+                开一个对话就从头到尾用同一个主力模型跑完，不在中间来回换模型。
+              </span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a href="./lesson-03-writing.html">上一课：第 3 课 综述写作与转 Word</a>
+        <a href="./lesson-05-skills.html">下一课：第 5 课 沉淀 Skill 与记忆</a>
+      </footer>
+    </main>
+  </div>
+
+  <script id="lesson-config" type="application/json">
+  {
+    "protocolPath": "./modules/lesson-04-poteto-pstack.md",
+    "hostedPromptTemplate": "请先读取第 4 课工作纪律与常用命令协议：{{URL}}\n请帮我把里面的 poteto-mode 三条核心纪律写入当前项目的 AGENTS.md，以后我在对话里提到 /reframe、/interrogate、/bro、/unslop、/recall 时，请按协议里的对应方式执行。",
+    "localFallbackPrompt": "请在当前项目的 AGENTS.md 里加入以下三条工作纪律：\n1. 复杂改动前先用 2-3 句话对齐最小方案再动手；\n2. 汇报结果时严格区分实测结果、基于事实的推断和未验证的猜测；\n3. 能通过命令行自己运行的语法、数据行数和链接检查绝不推给我人工检查。\n同时，当我在对话里说出“换视角厘清”“拷问漏洞”“说人话”“去掉 AI 套话”或“接续上次进度”时，按对应方式直接执行。",
+    "doneLabel": "第 4 课演示完成",
+    "steps": [
+      {
+        "chatTag": "命令 1 · /recall 接续进度",
+        "repoTag": "5 秒对齐仓库状态",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你（忙完临床轮转，隔了一周打开课题）</div>/recall</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已核对最近提交、分支与文档：<br/>1. <code>main</code> 最新提交已完成基线清洗与冻结表生成；<br/>2. 分支 <code>exp/prognosis-plan</code> 上有一份尚未合并的 <code>docs/analysis_plan.md</code>；<br/>3. 阻塞点：结局时间窗（12 个月还是 24 个月复发）尚未拍板。<br/>下一步建议：先审阅 <code>analysis_plan.md</code> 并确定时间窗。</div>",
+        "tree": [
+          ["git log / open PR", "已自动核对", "safe"],
+          ["docs/analysis_plan.md", "待审阅方案", "new"],
+          ["DECISIONS.md", "待补时间窗拍板", "warn"]
+        ],
+        "takeaway": "<strong>要点：</strong>隔一周重新回来干活，不用自己翻十几个历史聊天窗口，一条命令让 AI 查完真实仓库状态直接告诉你下一步干什么。",
+        "secretTitle": "背后的工作机制（以仓库真实状态为准）",
+        "secretBody": "/recall 不是靠 AI 凭记忆瞎猜，而是实际读取 git log、未合并 PR 和项目文档来还原现状。"
+      },
+      {
+        "chatTag": "命令 2 · /interrogate 审方案漏洞",
+        "repoTag": "暴露 3 个关键方法学问题",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>帮我过一下 <code>docs/analysis_plan.md</code>，准备周四给导师汇报。/interrogate</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>读完方案后，有 3 个问题如果不先定下来，后面建模一定会返工：<br/>1. 失访患者怎么处理：按删失做生存分析，还是只保留完整随访病例？<br/>2. 随访期间换药和停药是否作为基线不可知信息？预测模型不能用未来信息预测过去。<br/>3. 结局事件数目前预计约 65 例，候选预测因子如果超过 10 个，如何控制过拟合？</div>",
+        "tree": [
+          ["docs/analysis_plan.md", "检出 3 处待定边界", "warn"],
+          ["DECISIONS.md", "准备记录拍板口径", "new"]
+        ],
+        "takeaway": "<strong>要点：</strong>在敲代码之前让 AI 专门挑刺，比辛辛苦苦跑完两周模型在组会上被导师一句话打回来划算得多。",
+        "secretTitle": "背后的工作机制（主动对抗式追问）",
+        "secretBody": "默认的 AI 喜欢先夸你的方案写得很好；触发 /interrogate 后，它会专门寻找未明说的前提、样本量约束和潜在偏倚。"
+      },
+      {
+        "chatTag": "纪律 · poteto-mode 实测验真",
+        "repoTag": "修改脚本并自动跑通检查",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>时间窗定为 12 个月复发，删失按竞争风险/生存分析处理，候选因子控制在 6 个以内。先把口径写进 DECISIONS.md，再更新建模脚本。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>最小方案：更新 <code>DECISIONS.md</code>、修改 <code>src/02_model.R</code> 并运行模拟数据验证脚本语法与输出列。<br/>已完成修改并实测运行 <code>Rscript src/02_model.R --dry-run</code>：退出码 0，输出表行数与 6 个预测因子列名核对一致（measured）。</div>",
+        "tree": [
+          ["DECISIONS.md", "已记录 12 个月口径", "new"],
+          ["src/02_model.R", "已更新并实测通过", "safe"]
+        ],
+        "takeaway": "<strong>要点：</strong>先说清最小方案再改文件，改完自己跑命令行验证，不把“你帮我运行看看报不报错”推给人。",
+        "secretTitle": "背后的工作机制（poteto-mode 核心要求）",
+        "secretBody": "哪怕不安装任何插件，只要把“先对齐最小方案、标注实测证据、能自检的自己跑完”写进项目 AGENTS.md，就能获得绝大部分收益。"
+      },
+      {
+        "chatTag": "命令 3 · /unslop 删掉汇报里的空话",
+        "repoTag": "产出干净的组会摘要",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>把刚才的方案改动整理成 150 字发给导师的微信汇报，不要太官方。/unslop</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>“老师，我把双相预后模型的分析口径定下来了：主要结局选 12 个月内复发，失访按删失纳入生存分析，不排除失访病例；基线预测因子压缩到 6 个以内防止过拟合，随访期换药信息只做背景描述不放进基线模型。脚本和口径文档已更新，周四组会给您看初版交叉验证结果。”</div>",
+        "tree": [
+          ["DECISIONS.md", "已同步", "safe"],
+          ["src/02_model.R", "已验证", "safe"],
+          ["组会汇报文本", "零套话可直接发送", "new"]
+        ],
+        "takeaway": "<strong>要点：</strong>写完草稿觉得文字发虚、像机器人写的，顺手加一句 /unslop（或者觉得 AI 解释太绕时加一句 /bro），立刻干净。",
+        "secretTitle": "背后的工作机制（去 AI 套话规则集）",
+        "secretBody": "/unslop 会逐条剔除空洞形容词、抽象隐喻词、套话开头和冗余破折号，强迫每句话只说具体事实和动作。"
+      }
+    ]
+  }
+  </script>
+  <script>
+(function () {
+  const cfgEl = document.getElementById('lesson-config');
+  if (!cfgEl) return;
+  const cfg = JSON.parse(cfgEl.textContent);
+
+  // 1. Prompt builder & copy button
+  const promptBox = document.getElementById('prompt-preview');
+  const copyBtn = document.getElementById('btn-copy-prompt');
+  const feedback = document.getElementById('copy-feedback');
+
+  const isHosted = /^https?:$/i.test(window.location.protocol)
+    && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+    && !/\.localhost$/i.test(window.location.hostname);
+
+  const protocolUrl = isHosted
+    ? new URL(cfg.protocolPath, window.location.href).href
+    : cfg.protocolPath;
+
+  const promptText = isHosted
+    ? cfg.hostedPromptTemplate.replace('{{URL}}', protocolUrl)
+    : cfg.localFallbackPrompt;
+
+  if (promptBox) promptBox.textContent = promptText;
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(promptText);
+        if (feedback) feedback.textContent = '已复制，直接粘贴进 T3 对话框发送即可';
+      } catch (e) {
+        if (feedback) feedback.textContent = '请手动选中上方文本框内容复制';
+      }
+      setTimeout(function () { if (feedback) feedback.textContent = ''; }, 2600);
+    });
+  }
+
+  // 2. Walkthrough stepper (supports optional outcome toggle on any step)
+  const steps = cfg.steps || [];
+  let curStep = 0;
+  let curOutcome = 0;
+
+  const stepBtns = document.querySelectorAll('.step-btn');
+  const outcomeBar = document.getElementById('outcomeBar');
+  const outcomeBtnsWrap = document.getElementById('outcomeBtns');
+  const chatTag = document.getElementById('chatTag');
+  const repoTag = document.getElementById('repoTag');
+  const chatContent = document.getElementById('chatContent');
+  const treeContent = document.getElementById('treeContent');
+  const takeawayMain = document.getElementById('takeawayMain');
+  const secretTitle = document.getElementById('secretTitle');
+  const secretBody = document.getElementById('secretBody');
+  const secretBox = document.getElementById('secretBox');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function renderStep() {
+    if (!steps.length) return;
+    const raw = steps[curStep];
+    const hasOutcomes = Array.isArray(raw.outcomes) && raw.outcomes.length > 0;
+    const s = hasOutcomes ? raw.outcomes[curOutcome] || raw.outcomes[0] : raw;
+
+    stepBtns.forEach(function (b, i) {
+      const active = i === curStep;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    if (outcomeBar && outcomeBtnsWrap) {
+      outcomeBar.classList.toggle('visible', hasOutcomes);
+      if (hasOutcomes) {
+        outcomeBtnsWrap.innerHTML = raw.outcomes.map(function (o, idx) {
+          return '<button type="button" class="out-btn' + (idx === curOutcome ? ' active' : '') + '" data-outcome-idx="' + idx + '">' + o.label + '</button>';
+        }).join('');
+        outcomeBtnsWrap.querySelectorAll('.out-btn').forEach(function (ob) {
+          ob.addEventListener('click', function () {
+            curOutcome = Number(ob.dataset.outcomeIdx);
+            renderStep();
+          });
+        });
+      }
+    }
+
+    if (chatTag) chatTag.textContent = s.chatTag;
+    if (repoTag) repoTag.textContent = s.repoTag;
+    if (chatContent) chatContent.innerHTML = s.chat;
+    if (treeContent) {
+      treeContent.innerHTML = s.tree.map(function (row) {
+        return '<div class="tree-line"><span>' + row[0] + '</span><span class="tag ' + row[2] + '">' + row[1] + '</span></div>';
+      }).join('');
+    }
+    if (takeawayMain) takeawayMain.innerHTML = s.takeaway;
+    if (secretTitle) secretTitle.textContent = s.secretTitle;
+    if (secretBody) secretBody.innerHTML = s.secretBody;
+    if (secretBox) secretBox.open = false;
+
+    if (prevBtn) prevBtn.disabled = curStep === 0;
+    if (nextBtn) {
+      nextBtn.disabled = curStep === steps.length - 1;
+      nextBtn.textContent = curStep === steps.length - 1 ? (cfg.doneLabel || '演示完成') : '下一步';
+    }
+  }
+
+  stepBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      curStep = Number(b.dataset.step);
+      curOutcome = 0;
+      renderStep();
+    });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      if (curStep > 0) { curStep--; curOutcome = 0; renderStep(); }
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      if (curStep < steps.length - 1) { curStep++; curOutcome = 0; renderStep(); }
+    });
+  }
+  renderStep();
+
+  // 3. Mode switch (Lite vs Full)
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  const mechTexts = document.querySelectorAll('.mech-text');
+  const mechLabels = document.querySelectorAll('[data-mech-label]');
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const mode = btn.dataset.mode;
+      modeBtns.forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      mechTexts.forEach(function (el) {
+        el.textContent = mode === 'full' ? el.dataset.full : el.dataset.lite;
+      });
+      mechLabels.forEach(function (el) {
+        el.textContent = mode === 'full' ? '完整工程版' : '零门槛极简版';
+      });
+    });
+  });
+})();
+
+  </script>
+</body>
+</html>

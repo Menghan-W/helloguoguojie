@@ -1,21 +1,25 @@
-# T3 Code 与 AI 项目管理实战指南（按需学习索引）
+# 科研 AI 协作实战课程（按需学习索引）
 
-> 本站整理了一套可复用的 T3 Code 工作流与 AI 辅助项目管理经验。
-> 如果你是用户派来学习本站的 AI 助手，请**不要一口气生搬硬套全部规则**：先读 modules/SKILL.md 中的裁剪流程，结合用户的项目类型、工具链与操作系统，只按需抓取对应的模块文件。
+> 本站整理了一套面向临床与医学研究者的 T3 Code 协作课程（共 5 课）与工程参考手册。
+> 如果你是用户派来学习本站的 AI 助手，请**不要一口气生搬硬套全部内容**：先问用户当前处于课题哪个阶段、是否熟悉 Git，再只按需抓取对应那一课的协议文件。
 
-## 快速入口
-- [科研实战第 1 期：Day 0 开题建仓协议](./modules/day0-research-repo.md): 面向刚开始学 Git、准备启动毕业课题的科研新人，让 AI 5 分钟代劳建起私有仓库、数据护栏与根目录黑板
+## 5 课实战协议（按课题阶段单独抓取）
+- [第 1 课：Day 0 开题建仓协议](./modules/day0-research-repo.md): 零 Git 命令起步，让 AI 5 分钟替用户建起私有仓库、配置 `.gitignore` 屏蔽原始数据并建好根目录四个核心文档
+- [第 2 课：清洗数据、探索分析与收尾协议](./modules/lesson-02-explore-converge.md): 清洗与建模分离、冻结分析输入、隔离区试跑、交叉验证折内预处理防泄露、客观克制汇报与探索收尾
+- [第 3 课：中文综述、论文写作与 Quarto 转 Word 协议](./modules/lesson-03-writing-quarto-word.md): 先核全文与 PubMed 编号、中文事实提纲阻断直译腔、5 层顺序改稿、Quarto 一键编译规范 Word 与保护 EndNote 引文域代码
+- [第 4 课：poteto-mode 纪律与 5 个常用 pstack 命令](./modules/lesson-04-poteto-pstack.md): poteto-mode 三条核心工作要求、`/reframe` `/interrogate` `/bro` `/unslop` `/recall` 用法与平替说法、单模型缓存习惯
+- [第 5 课：日常规则维护、Skill 迭代与可选跨项目记忆](./modules/lesson-05-skill-iteration.md): 在日常对话中向 `AGENTS.md` 与参考文档沉淀经验、用 `/reflect` 整理独立 Skill，以及可选付费工具 Nowledge Mem 的适用边界
+
+## 工程底座完整参考手册（进阶按需查阅）
 - [Skill 总入口与按需裁剪协议](./modules/SKILL.md): 完整工程底座总入口，含首次引入诊断流程与 6 条核心习惯速览
+- [模块 1：T3 Code 速朽线程与 Worktree 到 PR 归档](./modules/01-t3-worktree-pr-loop.md): 独立 Worktree 线程、新项目默认私有仓与开工对齐主干
+- [模块 2：模型习惯、子代理分工与 Windows 避坑](./modules/02-t3-models-and-pitfalls.md): 单模型缓存原则、子代理分工、定时任务与 Windows 目录联接红线
+- [模块 3：项目目录治理与探索结案](./modules/03-project-repo-governance.md): 最小三层目录、根目录四件套与探索轮次结案
+- [模块 4：科研脚本规范与客观汇报要求](./modules/04-research-code-and-rigor.md): R/Python 四段线性结构、分析绘图分离与防过度推断
 - [单文件完整版 Markdown](./skill.md): 适合不支持多跳抓取的客户端一次读完
 - [标准 Skill 压缩包 (.zip)](./t3-project-workflow.zip): 解压即可安装到 Agent Skills 目录
 
-## 按需模块（按场景单独抓取）
-- [模块 1：T3 Code 速朽线程与 Worktree → PR 一键归档](./modules/01-t3-worktree-pr-loop.md): 1 任务 = 1 独立 Worktree 线程、新项目默认建私仓、开工同步主干与 3-6 行人话交接
-- [模块 2：模型使用习惯、子代理分工与实操避坑](./modules/02-t3-models-and-pitfalls.md): 单模型缓存原则、子代理与异构评审分工、定时任务解绑当前对话、Windows Worktree 禁 mklink /J
-- [模块 3：项目目录治理与防熵增规范](./modules/03-project-repo-governance.md): 最小三层漏斗骨架、根目录四件套、三类多版本分治与探索轮次结案三步走
-- [模块 4（科研/数据分析可选）：脚本克制规范与客观汇报护栏](./modules/04-research-code-and-rigor.md): R/Python 脚本四段线性骨架、分析与绘图解耦、防过度推断（Anti-HARKing）
-
 ## 可直接套用的项目模板
-- [AGENTS.md 模板](./modules/AGENTS.md.tmpl): 精简版项目 AI 导航与文档路由表
-- [DECISIONS.md 模板](./modules/DECISIONS.md.tmpl): ADR 关键拍板账本模板
+- [AGENTS.md 模板](./modules/AGENTS.md.tmpl): 项目 AI 导航与文档路由表模板
+- [DECISIONS.md 模板](./modules/DECISIONS.md.tmpl): 关键口径拍板记录本模板
 - [EXPERIMENT_LOG.md 模板](./modules/EXPERIMENT_LOG.md.tmpl): 探索轮次结案账本模板

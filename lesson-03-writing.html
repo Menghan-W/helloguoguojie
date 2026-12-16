@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 3 课：写中文综述、论文正文和用 Quarto 转 Word</title>
+  <meta name="description" content="先核全文再定框架，通过 PubMed 核对 PMID 和 DOI，提炼中文事实提纲阻断英文直译腔，用 Quarto 模板一键生成规范三线表 Word，并保护已有 EndNote 引文域代码。">
+  <meta name="ai-index" content="./llms.txt">
+  <link rel="alternate" type="text/markdown" title="Lesson 03 Protocol" href="./modules/lesson-03-writing-quarto-word.md">
+  <style>
+:root {
+  --bg-canvas: #f4f6f7;
+  --bg-sheet: #ffffff;
+  --bg-subtle: #edf2f2;
+  --bg-code: #f0f4f5;
+  --ink-primary: #141c24;
+  --ink-muted: #4b5866;
+  --border-hairline: #d9e1e5;
+  --border-strong: #bcc8ce;
+  --accent: #0c6b5c;
+  --accent-hover: #095448;
+  --accent-tint: #e4f2ef;
+  --warn-ink: #9e3521;
+  --warn-bg: #fdf2ef;
+  --warn-border: #efc5bc;
+  --ok-ink: #166534;
+  --ok-bg: #ecfdf3;
+  --info-ink: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --radius: 8px;
+  --header-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.header-inner {
+  max-width: 1040px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.wordmark {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.header-nav::-webkit-scrollbar { display: none; }
+
+.header-nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+.header-nav a:hover,
+.header-nav a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 5-Lesson Navigation Strip */
+.series-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.series-item {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.series-item:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.series-item.current {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink-primary);
+}
+
+.series-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.series-item.current .series-num {
+  color: var(--accent);
+}
+
+.series-name {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Sheet */
+.sheet {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 36px 40px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+}
+
+.hero-sub {
+  margin: 0 0 20px;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.96rem;
+}
+
+/* AI Workbench */
+.ai-workbench {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workbench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workbench-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.workbench-tag {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-tint);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.prompt-box {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 11px 14px;
+  color: var(--ink-primary);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.workbench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-primary {
+  appearance: none;
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.text-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 2px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.copy-feedback {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ok-ink);
+}
+
+/* Section Blocks */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: -10px;
+}
+
+.section-block h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.94rem;
+}
+
+/* Walkthrough */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.step-btn {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 150ms ease;
+}
+
+.step-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-btn.active {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.outcome-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.outcome-bar.visible { display: flex; }
+
+.outcome-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.outcome-btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.out-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.out-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 14px;
+}
+
+.pane {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pill-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.msg {
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  line-height: 1.62;
+}
+
+.msg.user {
+  background: var(--accent-tint);
+  border: 1px solid rgba(12, 107, 92, 0.22);
+}
+
+.msg.ai {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+}
+
+.msg-role {
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+.msg.ai .msg-role { color: var(--ink-muted); }
+
+.tree {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.85;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.tree-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.tag {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tag.safe { background: var(--ok-bg); color: var(--ok-ink); }
+.tag.new { background: var(--accent-tint); color: var(--accent); }
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.del { background: var(--warn-bg); color: var(--warn-ink); text-decoration: line-through; }
+
+.theater-foot {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.takeaway-main {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.takeaway-main strong { color: var(--accent); }
+
+details.secret-box {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+details.secret-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+details.secret-box summary::-webkit-details-marker { display: none; }
+details.secret-box summary::after {
+  content: "展开说明";
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+details.secret-box[open] summary::after { content: "收起"; }
+
+.secret-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-hairline);
+  color: var(--ink-muted);
+  line-height: 1.62;
+}
+
+.theater-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.btn-ghost {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Compare Grid */
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.p-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.p-policy {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.p-mech {
+  margin: auto 0 0;
+  padding: 10px 12px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+}
+
+.p-mech-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+/* Command / Reference Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: var(--bg-sheet);
+}
+
+table.data-table th,
+table.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: top;
+}
+
+table.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+table.data-table tr:last-child td { border-bottom: 0; }
+
+/* Caution & Optional Info Boxes */
+.caution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.caution-box {
+  padding: 14px 16px;
+  border: 1px solid var(--warn-border);
+  border-left: 3px solid var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 6px;
+}
+
+.caution-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--warn-ink);
+}
+
+.caution-box p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.optional-box {
+  padding: 16px 18px;
+  border: 1px solid var(--info-border);
+  border-left: 3px solid var(--info-ink);
+  background: var(--info-bg);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.optional-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.optional-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  color: var(--info-ink);
+  border: 1px solid var(--info-border);
+}
+
+.optional-box h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.optional-box p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--ink-primary);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.page-footer a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .series-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-grid,
+  .principles-grid,
+  .caution-grid { grid-template-columns: 1fr; }
+  .sheet { padding: 24px 20px 32px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 16px 14px 56px; }
+  .header-inner { padding: 0 14px; }
+  .hero h1 { font-size: 1.35rem; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="./index.html">科研 AI 协作课程</a>
+      <nav class="header-nav" aria-label="主导航">
+        <a href="./index.html">5 课总目录</a>
+        <a href="./lesson-03-writing.html" class="active">第 3 课</a>
+        <a href="./workflow-guide.html">工程参考手册</a>
+        <a href="./modules/lesson-03-writing-quarto-word.md">本课协议原文</a>
+        <a href="./llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="series-strip" aria-label="5 课目录">
+      <a class="series-item" href="./day0-repo.html"><span class="series-num"><span>第 1 课</span></span><span class="series-name">开题建仓</span></a>
+      <a class="series-item" href="./lesson-02-explore.html"><span class="series-num"><span>第 2 课</span></span><span class="series-name">数据与探索收尾</span></a>
+      <a class="series-item current" href="./lesson-03-writing.html"><span class="series-num"><span>第 3 课</span><span>当前</span></span><span class="series-name">综述写作与转 Word</span></a>
+      <a class="series-item" href="./lesson-04-pstack.html"><span class="series-num"><span>第 4 课</span></span><span class="series-name">poteto 与常用命令</span></a>
+      <a class="series-item" href="./lesson-05-skills.html"><span class="series-num"><span>第 5 课</span></span><span class="series-name">沉淀 Skill 与记忆</span></a>
+    </nav>
+
+    <main class="sheet">
+      <section class="hero">
+        <h1>第 3 课：写中文综述、论文正文和用 Quarto 转 Word</h1>
+        <p class="hero-sub">直接让聊天框写中文综述，最容易出现三个问题：编造或张冠李戴的参考文献、浓重的英文翻译腔、以及反复改 Word 把 EndNote 引用改崩。这一课把文献核验、中文起草和 Quarto 编译规范 Word 拆成清晰步骤。</p>
+
+        <div class="ai-workbench" aria-label="发给 AI 的本课启动指令">
+          <div class="workbench-head">
+            <h2>把本课写作与排版规则交给你的 AI</h2>
+            <span class="workbench-tag">先核全文 · 防直译腔 · Quarto 转规范 Word · 保护 EndNote</span>
+          </div>
+          <div class="prompt-box" id="prompt-preview"></div>
+          <div class="workbench-actions">
+            <button type="button" class="btn-primary" id="btn-copy-prompt">复制这句话发给我的 AI</button>
+            <a class="text-action" href="./modules/lesson-03-writing-quarto-word.md">查看本课 AI 协议原文 (.md)</a>
+            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="walkthrough">
+        <div class="section-kicker">STEP-BY-STEP WALKTHROUGH</div>
+        <h2>真实场景演示：写一节双相预后中文综述，再转成规范学位论文 Word</h2>
+        <p class="section-lead">场景：你需要写综述里“临床与生物学指标预测复发”这一节。按下面 4 步看怎么防止假文献、消除直译腔，以及怎么从 `.qmd` 安全转出 Word。</p>
+
+        <div class="stepper" role="tablist" aria-label="第 3 课 4 步演示">
+          <button type="button" class="step-btn active" data-step="0" role="tab" aria-selected="true">
+            <span class="step-num">STEP 01</span>
+            <span class="step-title">先核全文与 PMID，提炼中文要点</span>
+          </button>
+          <button type="button" class="step-btn" data-step="1" role="tab" aria-selected="false">
+            <span class="step-num">STEP 02</span>
+            <span class="step-title">对标匿名范本，用中文要点起草</span>
+          </button>
+          <button type="button" class="step-btn" data-step="2" role="tab" aria-selected="false">
+            <span class="step-num">STEP 03</span>
+            <span class="step-title">按 5 层顺序改稿与统一术语</span>
+          </button>
+          <button type="button" class="step-btn" data-step="3" role="tab" aria-selected="false">
+            <span class="step-num">STEP 04</span>
+            <span class="step-title">Quarto 一键转 Word 与顺手沉淀</span>
+          </button>
+        </div>
+
+        <div class="stage-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span>左侧：T3 对话现场</span>
+              <span class="pill-tag" id="chatTag"></span>
+            </div>
+            <div id="chatContent"></div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span>右侧：写作目录实时状态</span>
+              <span class="pill-tag" id="repoTag"></span>
+            </div>
+            <div class="tree" id="treeContent"></div>
+          </div>
+        </div>
+
+        <div class="theater-foot">
+          <p class="takeaway-main" id="takeawayMain"></p>
+          <details class="secret-box" id="secretBox">
+            <summary id="secretTitle"></summary>
+            <div class="secret-body" id="secretBody"></div>
+          </details>
+          <div class="theater-nav">
+            <button type="button" class="btn-ghost" id="prevBtn">上一步</button>
+            <button type="button" class="btn-primary" id="nextBtn">下一步</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="principles">
+        <div class="compare-head">
+          <div>
+            <div class="section-kicker">POLICY VS MECHANISM</div>
+            <h2>把中文学术写作做稳的 3 条关键分工</h2>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="实现深度切换">
+            <button type="button" class="mode-btn active" data-mode="lite" role="tab" aria-selected="true">零门槛极简版</button>
+            <button type="button" class="mode-btn" data-mode="full" role="tab" aria-selected="false">完整工程版</button>
+          </div>
+        </div>
+
+        <div class="principles-grid">
+          <article class="p-card">
+            <h3>1. 核验文献与起草正文分两步</h3>
+            <p class="p-policy">先核查全文并写成不含英文原句的中文事实清单，再另起一步写正文，既防假文献，又避免直接翻译英文句子。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="把要引用的 PDF 放进文件夹，先让 AI 抽出每篇的样本量、人群、主要结果和 PMID 做成表格，核对无误后再写正文。"
+                    data-full="通过合法开放获取接口与 PubMed 官方接口双重核对 PMID 和题名，生成结构化中文事实规划文件后，再读取匿名范本起草。">
+                把要引用的 PDF 放进文件夹，先让 AI 抽出每篇的样本量、人群、主要结果和 PMID 做成表格，核对无误后再写正文。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>2. 改稿先看结构，最后才改词句</h3>
+            <p class="p-policy">段落逻辑不通或证据越界时，润色字句毫无意义。按“章节定位、段落逻辑、人群证据边界、术语统一、句法精简”顺序排查。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="在写作目录放一份 terminology.md 固定常用中文译名，要求 AI 改稿时先指出段落跳跃和越界结论，再动字句。"
+                    data-full="草稿先运行确定性静态检查脚本拦截禁用词、翻译腔与机械罗列，再按固定审稿量表做最多两轮局部精修。">
+                在写作目录放一份 terminology.md 固定常用中文译名，要求 AI 改稿时先指出段落跳跃和越界结论，再动字句。
+              </span>
+            </p>
+          </article>
+
+          <article class="p-card">
+            <h3>3. 写作归纯文本，排版归 Quarto 与 Word</h3>
+            <p class="p-policy">修改思路和文字在 Markdown 或 Quarto 里最省心；需要交导师审阅或排版时再一键转成规范 Word 文档。</p>
+            <p class="p-mech">
+              <span class="p-mech-label" data-mech-label>零门槛极简版</span>
+              <span class="mech-text"
+                    data-lite="草稿全在 .md 或 .qmd 文件里写，引文用 [PMID: 12345678] 占位，定稿后通过 Quarto 或 Pandoc 转成 Word 再插 EndNote。"
+                    data-full="使用定制 reference.docx 学位论文模板加中文断行 Lua 滤镜一键生成三线表 Word；修改既有 EndNote .docx 时仅在 XML 层替换普通文本节点。">
+                草稿全在 .md 或 .qmd 文件里写，引文用 [PMID: 12345678] 占位，定稿后通过 Quarto 或 Pandoc 转成 Word 再插 EndNote。
+              </span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" id="redlines">
+        <div class="section-kicker">COMMON MISTAKES</div>
+        <h2>论文写作与 Word 交接最容易踩的 2 个坑</h2>
+        <div class="caution-grid">
+          <div class="caution-box">
+            <h3>坑 1：只凭网页搜索摘要写综述</h3>
+            <p>很多研究的局限、用药混杂和亚组阴性结果只写在正文里，不写在摘要里。定稿前必须确保关键引文都核查过全文，宁可删去未核全文的引文，也不留模糊引用。</p>
+          </div>
+          <div class="caution-box">
+            <h3>坑 2：让普通 Python 脚本直接改写已插 EndNote 的 Word</h3>
+            <p>如果脚本直接给 <code>paragraph.text</code> 重新赋值，该段落里原本的 EndNote 引文域代码和 Word 公式会瞬间丢失变成死文本。改已有引文的 Word 前必须先备份，并确认采用保护域代码节点的改法。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a href="./lesson-02-explore.html">上一课：第 2 课 数据与探索收尾</a>
+        <a href="./lesson-04-pstack.html">下一课：第 4 课 poteto 与常用命令</a>
+      </footer>
+    </main>
+  </div>
+
+  <script id="lesson-config" type="application/json">
+  {
+    "protocolPath": "./modules/lesson-03-writing-quarto-word.md",
+    "hostedPromptTemplate": "请先读取第 3 课中文学术写作与 Quarto 转 Word 协议：{{URL}}\n以后帮我写综述或论文时，严格执行：先核查全文和 PubMed 编号，先提炼中文事实要点再起草正文，草稿用 .qmd 或 .md 并以 DOI/PMID 标注文献，不要直接覆盖含 EndNote 引文的 Word 段落。",
+    "localFallbackPrompt": "请按以下规则协助我写中文综述和学位论文：\n1. 先核查关键文献全文并核对 PMID/DOI，绝不只看摘要拼框架；\n2. 先把文献整理成中文事实提纲，再根据提纲起草正文，避免英文直译腔和逐篇报菜名；\n3. 改稿按章节定位、段落逻辑、人群边界、术语统一、句法精简的顺序排查；\n4. 草稿用 Quarto (.qmd) 或 Markdown 编写并用 DOI/PMID 标注引文，定稿后编译规范 Word；修改已含 EndNote 引文的 Word 时严格保护引文域代码与公式。",
+    "doneLabel": "第 3 课演示完成",
+    "steps": [
+      {
+        "chatTag": "步骤 1 · 先核全文并提炼中文要点",
+        "repoTag": "生成中文事实提纲",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>我要写综述的“临床与生物学指标预测复发”这一节。我把已下载的 6 篇 PDF 放在 papers/ 目录里了，还有 2 篇只有标题。请你先核对 PubMed 编号和全文细节，整理成中文事实提纲，先不要写正文。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已核对 6 篇本地全文与 PubMed 官方 PMID/DOI，并整理进 <code>writing/fact_plan_sec2.md</code>（含每篇样本量、首发或慢性人群、随访时长、主要效应量与阴性结果）。其余 2 篇通过合法开放获取渠道仅找到 1 篇全文，最后 1 篇未获全文已标记待你补充 PDF 或删去。</div>",
+        "tree": [
+          ["papers/*.pdf", "已核实全文", "safe"],
+          ["writing/fact_plan_sec2.md", "中文事实要点表", "new"],
+          ["writing/terminology.md", "统一中文术语表", "new"]
+        ],
+        "takeaway": "<strong>要点：</strong>先把文献事实核准并转成干净的中文要点，把未拿到全文的文献标出来，从源头杜绝假引用和错配。",
+        "secretTitle": "背后的工作机制（先核全文 + 事实提纲隔离）",
+        "secretBody": "把“读英文全文”和“写中文正文”拆成两步：第一步只抽取事实和 PMID，第二步关掉英文原句、只看中文事实提纲起草，能大幅减少中式英语和生硬直译。"
+      },
+      {
+        "chatTag": "步骤 2 · 对标范本起草 .qmd 草稿",
+        "repoTag": "生成纯文本综述章节",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>事实表没问题，最后那篇没全文的先删掉。请参考范本 A 的段落粒度和客观语气，按证据维度综合起草这一节到 <code>writing/review_sec2.qmd</code>，不要按“某作者发现”逐篇罗列，引文先用 PMID 标好。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已基于 <code>fact_plan_sec2.md</code> 起草完成 <code>writing/review_sec2.qmd</code>：按“基线临床特征”“外周生物学指标”“联合模型验证局限”三个维度归并证据，区分了首发未用药与慢性服药队列，每句结论均附精确 PMID 锚点。</div>",
+        "tree": [
+          ["writing/fact_plan_sec2.md", "事实来源", "safe"],
+          ["writing/review_sec2.qmd", "带 PMID 的纯文本草稿", "new"],
+          ["writing/terminology.md", "全篇术语已对齐", "safe"]
+        ],
+        "takeaway": "<strong>要点：</strong>先给 AI 2 到 3 篇同课题组的高质量论文作为匿名风格样本，再让它基于中文要点按证据维度起草，成稿会比空手要它“写专业一点”自然得多。",
+        "secretTitle": "背后的工作机制（正例语感对齐 + 维度综合）",
+        "secretBody": "给 AI 看抽象形容词（如“学术化”“地道”）往往适得其反；直接让它对照同文稿定稿段或匿名范本的句长与朴素动词，风格最容易稳定。"
+      },
+      {
+        "chatTag": "步骤 3 · 先诊断结构再润色字句",
+        "repoTag": "草稿通过 5 层审校",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>帮我按 5 层顺序自查一遍这段草稿：先看段落衔接、人群边界和术语一致性，再去掉多余的防御性套话。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>自查发现 3 处并已修正：① 第 2 段末尾把一项横断面相关写成了“提示因果机制”，已改回观察性关联表述；② 同一量表前后出现了两种中文译名，已按 <code>terminology.md</code> 统一；③ 删掉了段首一句空泛过渡句“尽管已有诸多研究，该领域仍存在不足”。</div>",
+        "tree": [
+          ["writing/review_sec2.qmd", "已修正边界与术语", "new"],
+          ["writing/terminology.md", "术语 100% 一致", "safe"]
+        ],
+        "takeaway": "<strong>要点：</strong>改稿别一上来就让 AI “润色文字”，先查证据越界、段落跳跃和术语打架，最后才精简句子。",
+        "secretTitle": "背后的工作机制（先诊断、后润词）",
+        "secretBody": "先修骨架再修表皮：体裁定位 → 段落主旨 → 证据与人群边界 → 术语统一 → 句法精简。上一层没修好前不动下一层。"
+      },
+      {
+        "chatTag": "步骤 4 · Quarto 一键转规范 Word 并顺手沉淀",
+        "repoTag": "输出三线表 Word + 规则更新",
+        "chat": "<div class=\"msg user\"><div class=\"msg-role\">你</div>文字定稿了。用学位论文模板把 <code>review_sec2.qmd</code> 编译成规范三线表 Word，发给导师看；另外把“中文综述里不要连续两句用‘此外’开头”记进我们的写作避坑笔记。</div><div class=\"msg ai\"><div class=\"msg-role\">AI 搭档</div>已运行 <code>quarto render writing/review_sec2.qmd --to docx</code>（启用中文断行滤镜与学位论文参考模板），生成 <code>outputs/review_sec2.docx</code>，确认无多余中文空格、三线表与页眉页码正常。同时已将“避免连续以‘此外’开头”记入写作避坑文档。</div>",
+        "tree": [
+          ["writing/review_sec2.qmd", "纯文本真源", "safe"],
+          ["outputs/review_sec2.docx", "规范三线表 Word", "new"],
+          ["docs/writing_pitfalls.md", "新增 1 条避坑记录", "new"]
+        ],
+        "takeaway": "<strong>要点：</strong>写作和排版分开，草稿在 `.qmd` 里清清爽爽改十遍，交给导师时一条命令出规范 Word；如果后期要改已经插好 EndNote 引文的 Word，务必走保护域代码的安全编辑方式。",
+        "secretTitle": "背后的工作机制（Quarto 编译 + Word/EndNote 安全边界）",
+        "secretBody": "纯文本用 DOI/PMID 锚定文献便于版本管理；Quarto 配合 reference.docx 与 cjk-linebreaks.lua 自动处理中文字体、行距和三线表；需要修改已有 EndNote 的 .docx 时，必须备份原文件并在 XML 层保留 ADDIN EN.CITE 与公式节点。"
+      }
+    ]
+  }
+  </script>
+  <script>
+(function () {
+  const cfgEl = document.getElementById('lesson-config');
+  if (!cfgEl) return;
+  const cfg = JSON.parse(cfgEl.textContent);
+
+  // 1. Prompt builder & copy button
+  const promptBox = document.getElementById('prompt-preview');
+  const copyBtn = document.getElementById('btn-copy-prompt');
+  const feedback = document.getElementById('copy-feedback');
+
+  const isHosted = /^https?:$/i.test(window.location.protocol)
+    && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+    && !/\.localhost$/i.test(window.location.hostname);
+
+  const protocolUrl = isHosted
+    ? new URL(cfg.protocolPath, window.location.href).href
+    : cfg.protocolPath;
+
+  const promptText = isHosted
+    ? cfg.hostedPromptTemplate.replace('{{URL}}', protocolUrl)
+    : cfg.localFallbackPrompt;
+
+  if (promptBox) promptBox.textContent = promptText;
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(promptText);
+        if (feedback) feedback.textContent = '已复制，直接粘贴进 T3 对话框发送即可';
+      } catch (e) {
+        if (feedback) feedback.textContent = '请手动选中上方文本框内容复制';
+      }
+      setTimeout(function () { if (feedback) feedback.textContent = ''; }, 2600);
+    });
+  }
+
+  // 2. Walkthrough stepper (supports optional outcome toggle on any step)
+  const steps = cfg.steps || [];
+  let curStep = 0;
+  let curOutcome = 0;
+
+  const stepBtns = document.querySelectorAll('.step-btn');
+  const outcomeBar = document.getElementById('outcomeBar');
+  const outcomeBtnsWrap = document.getElementById('outcomeBtns');
+  const chatTag = document.getElementById('chatTag');
+  const repoTag = document.getElementById('repoTag');
+  const chatContent = document.getElementById('chatContent');
+  const treeContent = document.getElementById('treeContent');
+  const takeawayMain = document.getElementById('takeawayMain');
+  const secretTitle = document.getElementById('secretTitle');
+  const secretBody = document.getElementById('secretBody');
+  const secretBox = document.getElementById('secretBox');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function renderStep() {
+    if (!steps.length) return;
+    const raw = steps[curStep];
+    const hasOutcomes = Array.isArray(raw.outcomes) && raw.outcomes.length > 0;
+    const s = hasOutcomes ? raw.outcomes[curOutcome] || raw.outcomes[0] : raw;
+
+    stepBtns.forEach(function (b, i) {
+      const active = i === curStep;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    if (outcomeBar && outcomeBtnsWrap) {
+      outcomeBar.classList.toggle('visible', hasOutcomes);
+      if (hasOutcomes) {
+        outcomeBtnsWrap.innerHTML = raw.outcomes.map(function (o, idx) {
+          return '<button type="button" class="out-btn' + (idx === curOutcome ? ' active' : '') + '" data-outcome-idx="' + idx + '">' + o.label + '</button>';
+        }).join('');
+        outcomeBtnsWrap.querySelectorAll('.out-btn').forEach(function (ob) {
+          ob.addEventListener('click', function () {
+            curOutcome = Number(ob.dataset.outcomeIdx);
+            renderStep();
+          });
+        });
+      }
+    }
+
+    if (chatTag) chatTag.textContent = s.chatTag;
+    if (repoTag) repoTag.textContent = s.repoTag;
+    if (chatContent) chatContent.innerHTML = s.chat;
+    if (treeContent) {
+      treeContent.innerHTML = s.tree.map(function (row) {
+        return '<div class="tree-line"><span>' + row[0] + '</span><span class="tag ' + row[2] + '">' + row[1] + '</span></div>';
+      }).join('');
+    }
+    if (takeawayMain) takeawayMain.innerHTML = s.takeaway;
+    if (secretTitle) secretTitle.textContent = s.secretTitle;
+    if (secretBody) secretBody.innerHTML = s.secretBody;
+    if (secretBox) secretBox.open = false;
+
+    if (prevBtn) prevBtn.disabled = curStep === 0;
+    if (nextBtn) {
+      nextBtn.disabled = curStep === steps.length - 1;
+      nextBtn.textContent = curStep === steps.length - 1 ? (cfg.doneLabel || '演示完成') : '下一步';
+    }
+  }
+
+  stepBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      curStep = Number(b.dataset.step);
+      curOutcome = 0;
+      renderStep();
+    });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      if (curStep > 0) { curStep--; curOutcome = 0; renderStep(); }
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      if (curStep < steps.length - 1) { curStep++; curOutcome = 0; renderStep(); }
+    });
+  }
+  renderStep();
+
+  // 3. Mode switch (Lite vs Full)
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  const mechTexts = document.querySelectorAll('.mech-text');
+  const mechLabels = document.querySelectorAll('[data-mech-label]');
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const mode = btn.dataset.mode;
+      modeBtns.forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      mechTexts.forEach(function (el) {
+        el.textContent = mode === 'full' ? el.dataset.full : el.dataset.lite;
+      });
+      mechLabels.forEach(function (el) {
+        el.textContent = mode === 'full' ? '完整工程版' : '零门槛极简版';
+      });
+    });
+  });
+})();
+
+  </script>
+</body>
+</html>

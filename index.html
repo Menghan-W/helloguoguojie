@@ -3,1091 +3,1090 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>T3 Code 与 AI 项目管理实战指南</title>
-  <meta name="description" content="可按需学习的 T3 Code 工作流与 AI 辅助项目管理实战手册，涵盖 Worktree 到 PR 一键归档、单模型缓存原则、目录防熵增治理与科研数据分析规范。">
+  <title>科研 AI 协作实战课程（5 课总目录）</title>
+  <meta name="description" content="从开题建仓、数据清洗与探索收尾、中文综述写作与 Quarto 转 Word，到 poteto-mode 常用命令和个人 Skill 迭代，一套面向临床与医学研究者的 T3 Code 协作课程。">
   <meta name="ai-index" content="./llms.txt">
   <link rel="alternate" type="text/markdown" title="AI Index (llms.txt)" href="./llms.txt">
-  <link rel="alternate" type="text/markdown" title="Full Skill Markdown" href="./skill.md">
   <style>
-    :root {
-      --bg-canvas: #f4f6f7;
-      --bg-sheet: #ffffff;
-      --bg-subtle: #edf2f2;
-      --bg-code: #f0f4f5;
-      --ink-primary: #141c24;
-      --ink-muted: #4b5866;
-      --border-hairline: #d9e1e5;
-      --border-strong: #bcc8ce;
-      --accent: #0c6b5c;
-      --accent-hover: #095448;
-      --accent-tint: #e4f2ef;
-      --warn-ink: #9e3521;
-      --warn-bg: #fdf2ef;
-      --warn-border: #efc5bc;
+:root {
+  --bg-canvas: #f4f6f7;
+  --bg-sheet: #ffffff;
+  --bg-subtle: #edf2f2;
+  --bg-code: #f0f4f5;
+  --ink-primary: #141c24;
+  --ink-muted: #4b5866;
+  --border-hairline: #d9e1e5;
+  --border-strong: #bcc8ce;
+  --accent: #0c6b5c;
+  --accent-hover: #095448;
+  --accent-tint: #e4f2ef;
+  --warn-ink: #9e3521;
+  --warn-bg: #fdf2ef;
+  --warn-border: #efc5bc;
+  --ok-ink: #166534;
+  --ok-bg: #ecfdf3;
+  --info-ink: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --radius: 8px;
+  --header-h: 56px;
+}
 
-      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, -apple-system, sans-serif;
-      --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+*, *::before, *::after { box-sizing: border-box; }
 
-      --text-heading: 1.375rem;
-      --text-body: 0.96875rem;
-      --text-sm: 0.84375rem;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+}
 
-      --radius: 8px;
-      --header-h: 56px;
-    }
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-hairline);
+}
 
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--header-h) + 24px);
-    }
+.header-inner {
+  max-width: 1040px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
 
-    body {
-      margin: 0;
-      background-color: var(--bg-canvas);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: var(--text-body);
-      line-height: 1.72;
-      -webkit-font-smoothing: antialiased;
-    }
+.wordmark {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
 
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: var(--header-h);
-      background-color: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border-hairline);
-    }
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.header-nav::-webkit-scrollbar { display: none; }
 
-    .header-inner {
-      max-width: 1120px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
+.header-nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+.header-nav a:hover,
+.header-nav a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
 
-    .wordmark {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink-primary);
-      text-decoration: none;
-      white-space: nowrap;
-    }
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
-    .header-nav {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+/* 5-Lesson Navigation Strip */
+.series-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
 
-    .header-nav::-webkit-scrollbar {
-      display: none;
-    }
+.series-item {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
 
-    .header-nav a {
-      color: var(--ink-muted);
-      text-decoration: none;
-      font-size: var(--text-sm);
-      font-weight: 500;
-      white-space: nowrap;
-      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
+.series-item:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
 
-    .header-nav a:hover,
-    .header-nav a:focus-visible {
-      color: var(--accent);
-    }
+.series-item.current {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink-primary);
+}
 
-    .page-shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 24px 80px;
+.series-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.series-item.current .series-num {
+  color: var(--accent);
+}
+
+.series-name {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Sheet */
+.sheet {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 36px 40px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+}
+
+.hero-sub {
+  margin: 0 0 20px;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.96rem;
+}
+
+/* AI Workbench */
+.ai-workbench {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workbench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workbench-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.workbench-tag {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-tint);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.prompt-box {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 11px 14px;
+  color: var(--ink-primary);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.workbench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-primary {
+  appearance: none;
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.text-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 2px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.copy-feedback {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ok-ink);
+}
+
+/* Section Blocks */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: -10px;
+}
+
+.section-block h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.94rem;
+}
+
+/* Walkthrough */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.step-btn {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 150ms ease;
+}
+
+.step-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-btn.active {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.outcome-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.outcome-bar.visible { display: flex; }
+
+.outcome-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.outcome-btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.out-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.out-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 14px;
+}
+
+.pane {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pill-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.msg {
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  line-height: 1.62;
+}
+
+.msg.user {
+  background: var(--accent-tint);
+  border: 1px solid rgba(12, 107, 92, 0.22);
+}
+
+.msg.ai {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+}
+
+.msg-role {
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+.msg.ai .msg-role { color: var(--ink-muted); }
+
+.tree {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.85;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.tree-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.tag {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tag.safe { background: var(--ok-bg); color: var(--ok-ink); }
+.tag.new { background: var(--accent-tint); color: var(--accent); }
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.del { background: var(--warn-bg); color: var(--warn-ink); text-decoration: line-through; }
+
+.theater-foot {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.takeaway-main {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.takeaway-main strong { color: var(--accent); }
+
+details.secret-box {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+details.secret-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+details.secret-box summary::-webkit-details-marker { display: none; }
+details.secret-box summary::after {
+  content: "展开说明";
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+details.secret-box[open] summary::after { content: "收起"; }
+
+.secret-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-hairline);
+  color: var(--ink-muted);
+  line-height: 1.62;
+}
+
+.theater-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.btn-ghost {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Compare Grid */
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.p-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.p-policy {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.p-mech {
+  margin: auto 0 0;
+  padding: 10px 12px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+}
+
+.p-mech-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+/* Command / Reference Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: var(--bg-sheet);
+}
+
+table.data-table th,
+table.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: top;
+}
+
+table.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+table.data-table tr:last-child td { border-bottom: 0; }
+
+/* Caution & Optional Info Boxes */
+.caution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.caution-box {
+  padding: 14px 16px;
+  border: 1px solid var(--warn-border);
+  border-left: 3px solid var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 6px;
+}
+
+.caution-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--warn-ink);
+}
+
+.caution-box p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.optional-box {
+  padding: 16px 18px;
+  border: 1px solid var(--info-border);
+  border-left: 3px solid var(--info-ink);
+  background: var(--info-bg);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.optional-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.optional-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  color: var(--info-ink);
+  border: 1px solid var(--info-border);
+}
+
+.optional-box h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.optional-box p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--ink-primary);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.page-footer a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .series-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-grid,
+  .principles-grid,
+  .caution-grid { grid-template-columns: 1fr; }
+  .sheet { padding: 24px 20px 32px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 16px 14px 56px; }
+  .header-inner { padding: 0 14px; }
+  .hero h1 { font-size: 1.35rem; }
+}
+
+  </style>
+  <style>
+    .course-grid {
       display: grid;
-      grid-template-columns: 224px minmax(0, 1fr);
-      gap: 40px;
-      align-items: start;
-    }
-
-    .toc-rail {
-      position: sticky;
-      top: calc(var(--header-h) + 28px);
-      padding-right: 16px;
-    }
-
-    .toc-title {
-      margin: 0 0 10px;
-      font-size: var(--text-sm);
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .toc-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-left: 1px solid var(--border-hairline);
-    }
-
-    .toc-list li {
-      margin: 0;
-    }
-
-    .toc-list a {
-      display: block;
-      padding: 6px 0 6px 14px;
-      margin-left: -1px;
-      border-left: 2px solid transparent;
-      color: var(--ink-muted);
-      text-decoration: none;
-      font-size: var(--text-sm);
-      line-height: 1.45;
-      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .toc-list a:hover,
-    .toc-list a.active {
-      color: var(--accent);
-      border-left-color: var(--accent);
-    }
-
-    .toc-files {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-hairline);
-    }
-
-    .toc-files a {
-      display: block;
-      padding: 4px 0;
-      color: var(--ink-muted);
-      text-decoration: none;
-      font-size: var(--text-sm);
-      font-family: var(--font-mono);
-      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .toc-files a:hover {
-      color: var(--accent);
-    }
-
-    .doc-sheet {
-      background-color: var(--bg-sheet);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      padding: 40px 48px 56px;
-      min-width: 0;
-    }
-
-    .doc-top {
-      padding-bottom: 28px;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    h1 {
-      margin: 0 0 12px;
-      font-size: clamp(1.75rem, 3.1vw, 2.25rem);
-      font-weight: 800;
-      line-height: 1.22;
-      letter-spacing: -0.03em;
-      color: var(--ink-primary);
-    }
-
-    .doc-summary {
-      margin: 0;
-      max-width: 62ch;
-      color: var(--ink-muted);
-      font-size: var(--text-body);
-    }
-
-    .ai-workbench {
-      margin-top: 24px;
-      padding: 20px 22px;
-      background-color: var(--bg-subtle);
-      border-radius: var(--radius);
-    }
-
-    .workbench-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .workbench-head h2 {
-      margin: 0;
-      font-size: var(--text-body);
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .segmented {
-      display: inline-flex;
-      background-color: var(--bg-sheet);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 2px;
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
-    .segmented input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .segmented label {
-      cursor: pointer;
-      padding: 5px 12px;
-      border-radius: 4px;
-      font-size: var(--text-sm);
-      font-weight: 500;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      user-select: none;
-      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .segmented input:checked + label {
-      background-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .prompt-preview {
-      margin: 0 0 14px;
-      padding: 12px 14px;
-      background-color: var(--bg-sheet);
-      border: 1px solid var(--border-hairline);
-      border-radius: 6px;
-      font-size: var(--text-sm);
-      line-height: 1.6;
-      color: var(--ink-primary);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .workbench-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
-    .btn-primary {
-      appearance: none;
-      border: 0;
-      background-color: var(--accent);
-      color: #ffffff;
-      font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-primary:active {
-      transform: translateY(1px);
-    }
-
-    .text-action {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      padding: 0;
-      color: var(--accent);
-      font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .text-action:hover {
-      color: var(--accent-hover);
-    }
-
-    .copy-feedback {
-      font-size: var(--text-sm);
-      font-weight: 600;
-      color: var(--accent);
-      min-height: 1.2em;
-    }
-
-    section.chapter {
-      padding: 36px 0;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    section.chapter:last-of-type {
-      border-bottom: 0;
-      padding-bottom: 0;
-    }
-
-    section.chapter h2 {
-      margin: 0 0 14px;
-      font-size: var(--text-heading);
-      font-weight: 700;
-      line-height: 1.32;
-      letter-spacing: -0.02em;
-      color: var(--ink-primary);
-    }
-
-    section.chapter h3 {
-      margin: 26px 0 10px;
-      font-size: var(--text-body);
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    p {
-      margin: 0 0 14px;
-      max-width: 65ch;
-      font-size: var(--text-body);
-    }
-
-    ul, ol {
-      margin: 0 0 16px;
-      padding-left: 22px;
-      max-width: 65ch;
-      font-size: var(--text-body);
-    }
-
-    li {
-      margin-bottom: 8px;
-    }
-
-    li strong {
-      color: var(--ink-primary);
-    }
-
-    .section-quote {
-      margin: 0 0 20px;
-      padding: 10px 16px;
-      border-left: 3px solid var(--accent);
-      background-color: var(--accent-tint);
-      color: var(--ink-primary);
-      font-size: var(--text-body);
-      max-width: 65ch;
-    }
-
-    .caution-box {
-      margin: 18px 0;
-      padding: 14px 18px;
-      border: 1px solid var(--warn-border);
-      border-left: 3px solid var(--warn-ink);
-      background-color: var(--warn-bg);
-      border-radius: 6px;
-      max-width: 65ch;
-    }
-
-    .caution-box h3 {
-      margin: 0 0 6px;
-      color: var(--warn-ink);
-      font-size: var(--text-body);
-    }
-
-    .caution-box p {
-      margin: 0;
-      color: var(--ink-primary);
-    }
-
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.875em;
-      background-color: var(--bg-code);
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: var(--ink-primary);
-    }
-
-    pre {
-      margin: 14px 0 20px;
-      padding: 16px 18px;
-      background-color: #161f28;
-      color: #e9eff3;
-      border-radius: 6px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: var(--text-sm);
-      line-height: 1.6;
-    }
-
-    pre code {
-      background: transparent;
-      color: inherit;
-      padding: 0;
-      font-size: inherit;
-    }
-
-    .table-wrap {
-      margin: 16px 0 22px;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--text-sm);
-      text-align: left;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border-hairline);
-      vertical-align: top;
-    }
-
-    th {
-      font-weight: 700;
-      color: var(--ink-primary);
-      background-color: var(--bg-subtle);
-    }
-
-    td {
-      color: var(--ink-primary);
-    }
-
-    .diagram-frame {
-      margin: 18px 0 24px;
-      padding: 18px 16px;
-      background-color: var(--bg-canvas);
+    .course-card {
+      background: var(--bg-canvas);
       border: 1px solid var(--border-hairline);
-      border-radius: 6px;
-      overflow-x: auto;
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      min-width: 0;
+      overflow-wrap: break-word;
+      transition: border-color 150ms ease, background-color 150ms ease;
     }
 
-    .diagram-frame svg {
-      display: block;
-      width: 100%;
-      min-width: 540px;
-      height: auto;
+    .course-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-sheet);
     }
 
-    .template-bar {
+    .course-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .course-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-tint);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .course-tag {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .course-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .course-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      line-height: 1.62;
+    }
+
+    .course-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .course-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .ref-bar {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 18px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin: 14px 0 10px;
+      gap: 14px;
     }
 
-    .template-panel {
-      display: none;
+    .ref-bar h3 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
     }
 
-    .template-panel.active {
-      display: block;
+    .ref-bar p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      max-width: 60ch;
     }
 
-    .doc-footer {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border-hairline);
+    .ref-links {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       gap: 12px;
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
+      align-items: center;
     }
 
-    .doc-footer a {
+    .btn-outline {
+      display: inline-block;
+      border: 1px solid var(--accent);
       color: var(--accent);
+      background: var(--bg-sheet);
       text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .btn-outline:hover {
+      background: var(--accent);
+      color: #ffffff;
     }
 
-    .doc-footer a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 600px) {
-      .segmented {
-        display: flex;
-        flex-wrap: wrap;
-        width: 100%;
-      }
-
-      .segmented label {
-        flex: 1 1 auto;
-        text-align: center;
-        padding: 6px 8px;
-      }
-    }
-
-    @media (max-width: 900px) {
-      .page-shell {
-        grid-template-columns: 1fr;
-        padding: 18px 14px 56px;
-        gap: 0;
-      }
-
-      .toc-rail {
-        display: none;
-      }
-
-      .doc-sheet {
-        padding: 24px 20px 36px;
-      }
-
-      .header-inner {
-        padding: 0 16px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-      }
+    @media (max-width: 720px) {
+      .course-grid { grid-template-columns: minmax(0, 1fr); }
+      .course-card.wide { grid-column: auto; }
+      .course-top { flex-wrap: wrap; }
     }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="#top">T3 Code 与项目管理手册</a>
+      <a class="wordmark" href="./index.html">科研 AI 协作课程</a>
       <nav class="header-nav" aria-label="主导航">
-        <a href="./day0-repo.html">第 1 期：Day 0 建仓</a>
-        <a href="#quick-start">6 条核心习惯</a>
-        <a href="#module-1">Worktree 与 PR</a>
-        <a href="#module-2">模型与避坑</a>
-        <a href="#module-3">目录防熵增</a>
-        <a href="#module-4">科研与代码</a>
-        <a href="#templates">模板</a>
+        <a href="./index.html" class="active">5 课总目录</a>
+        <a href="./day0-repo.html">第 1 课</a>
+        <a href="./lesson-02-explore.html">第 2 课</a>
+        <a href="./lesson-03-writing.html">第 3 课</a>
+        <a href="./lesson-04-pstack.html">第 4 课</a>
+        <a href="./lesson-05-skills.html">第 5 课</a>
+        <a href="./workflow-guide.html">工程参考手册</a>
         <a href="./llms.txt">llms.txt</a>
       </nav>
     </div>
   </header>
 
-  <div class="page-shell" id="top">
-    <aside class="toc-rail" aria-label="页面目录">
-      <p class="toc-title">内容导航</p>
-      <ul class="toc-list">
-        <li><a href="#quick-start">一页纸速览：6 条习惯</a></li>
-        <li><a href="#module-1">模块 1：T3 速朽线程与 PR 归档</a></li>
-        <li><a href="#module-2">模块 2：模型习惯与 Windows 避坑</a></li>
-        <li><a href="#module-3">模块 3：目录治理与探索结案</a></li>
-        <li><a href="#module-4">模块 4：脚本克制与科研护栏</a></li>
-        <li><a href="#templates">可直接套用的 3 份模板</a></li>
-      </ul>
-      <div class="toc-files">
-        <p class="toc-title">AI 直读与下载</p>
-        <a href="./llms.txt">llms.txt (AI 索引)</a>
-        <a href="./skill.md">skill.md (完整原文)</a>
-        <a href="./t3-project-workflow.zip">t3-project-workflow.zip</a>
-      </div>
-    </aside>
+  <div class="container">
+    <main class="sheet">
+      <section class="hero">
+        <h1>科研 AI 协作实战课程（5 课总目录）</h1>
+        <p class="hero-sub">一套从真实临床研究和毕业论文协作中整理出来的 5 课教程。每一课都包含具体操作演示、零门槛做法与进阶工程做法对照，以及一份可直接交给 AI 按需学习的 Markdown 协议。按你此刻正在推进的课题阶段直接点进去即可，不必从头背诵。</p>
 
-    <main class="doc-sheet">
-      <div class="doc-top">
-        <h1>T3 Code 与 AI 项目管理实战指南</h1>
-        <p class="doc-summary">一套从真实高频协作中沉淀出的工作流与项目防熵增规范。你可以直接浏览，也可以一键复制指令或把本页链接发给你的 AI，让它结合你的工作场景按需裁剪落地。</p>
-
-        <div class="ai-workbench" aria-label="发给 AI 按需学习工具栏">
+        <div class="ai-workbench" aria-label="整套课程发给 AI 按需学习">
           <div class="workbench-head">
-            <h2>发给你的 AI 按需学习</h2>
-            <div class="segmented" role="radiogroup" aria-label="选择学习范围">
-              <input type="radio" name="profile" id="p-all" value="all" checked>
-              <label for="p-all">智能诊断裁剪（推荐）</label>
-              <input type="radio" name="profile" id="p-t3" value="t3">
-              <label for="p-t3">仅 T3 与项目管理</label>
-              <input type="radio" name="profile" id="p-research" value="research">
-              <label for="p-research">含科研与数据分析</label>
-            </div>
+            <h2>把整套 5 课索引交给你的 AI，按你的进度逐课学习</h2>
+            <span class="workbench-tag">人机双读 · 按需抓取 · 零 Git 基础可起步</span>
           </div>
-          <div class="prompt-preview" id="prompt-preview"></div>
+          <div class="prompt-box" id="index-prompt-preview"></div>
           <div class="workbench-actions">
-            <button type="button" class="btn-primary" id="btn-copy-prompt">复制发给 AI 的提示词</button>
-            <button type="button" class="text-action" id="btn-copy-md">复制选中模块 Markdown 全文</button>
-            <a class="text-action" href="./t3-project-workflow.zip" download>下载标准 Skill 压缩包</a>
-            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+            <button type="button" class="btn-primary" id="btn-copy-index-prompt">复制整套课程启动指令</button>
+            <a class="text-action" href="./llms.txt">查看 llms.txt 索引</a>
+            <a class="text-action" href="./t3-project-workflow.zip" download>下载基础 Skill 压缩包 (.zip)</a>
+            <span class="copy-feedback" id="index-copy-feedback" aria-live="polite"></span>
           </div>
         </div>
-      </div>
-
-      <section class="chapter" id="quick-start">
-        <h2>先落地的 6 条黄金习惯</h2>
-        <p>不必一口气套用所有规矩。如果只想花 10 分钟获得最大收益，先启用下面 6 条即可解决绝大多数对话堆积、分支打架和项目失控问题：</p>
-        <ol>
-          <li><strong>1 个想法 = 1 个独立 Worktree 线程，收尾默认开 PR</strong>：人只在右上角看结果、点「合并 PR」并顺手归档对话，让侧边栏永远只剩此刻还在干的活。</li>
-          <li><strong>新项目 Day 0 自动配 <code>.gitignore</code> 并建私有远端仓</strong>：绝不擅自建公开仓，从第一天起就跑通 PR 闭环与云端备份。</li>
-          <li><strong>把「部门记忆」搬进 <code>AGENTS.md</code> 与 <code>docs/</code> 路由表</strong>：规矩写进仓库而不是困在几百条聊天记录里，新线程一睁眼就能按任务只读对应文档。</li>
-          <li><strong>开工先 <code>git fetch</code> 对齐 <code>origin/main</code> + 3 到 6 行人话交接</strong>：避免基于旧分支开工和多人/多窗口文件打架。</li>
-          <li><strong>探索轮次严格结案（1 行记账 → 打 Git Tag → <code>git rm</code> 清草稿）</strong>：既能随时回溯历史试错，又让工作区永远只剩当前有效主线。</li>
-          <li><strong>原始/敏感数据永不进 Git，且 Windows Worktree 严禁 <code>mklink /J</code></strong>：仓外只读数据一律通过环境变量与极薄路径配置访问。</li>
-        </ol>
       </section>
 
-      <section class="chapter" id="module-1">
-        <h2>模块 1：T3 Code 速朽线程与 Worktree 到 PR 一键归档</h2>
-        <p class="section-quote">核心心智：在 T3 Code 里，把每个 Worktree 对话当成一位独立开发者，而不是常年不关的「部门聊天群」。</p>
+      <section class="section-block" id="curriculum">
+        <div class="section-kicker">CURRICULUM · 5 LESSONS</div>
+        <h2>按课题推进顺序选择课程</h2>
+        <div class="course-grid">
+          <a class="course-card" href="./day0-repo.html">
+            <div class="course-top">
+              <span class="course-num">第 1 课</span>
+              <span class="course-tag">开题建仓 · 零 Git 命令</span>
+            </div>
+            <h3>Day 0 开题建仓：让 AI 5 分钟替你建起私有课题仓库</h3>
+            <p>不必先背 Git 理论。让 AI 代劳初始化私有仓库、用 .gitignore 屏蔽原始患者数据、建立最小三层目录和根目录四个核心文档，新开对话不再失忆。</p>
+            <div class="course-foot">
+              <span>进入第 1 课</span>
+              <span>4 步演示 + AI 协议</span>
+            </div>
+          </a>
 
-        <h3>为什么告别「长期常驻窗口」</h3>
-        <p>按模块常驻 5 到 7 个窗口（如设计、工程、数据、文档）聊上几百轮后，往往会出现三个问题：长上下文发沉导致 AI 凭几天前的旧代码印象做判断；窗口停在几十个提交前的旧分支上导致合并冲突；做完与没做完的对话堆满侧边栏难以分辨。</p>
+          <a class="course-card" href="./lesson-02-explore.html">
+            <div class="course-top">
+              <span class="course-num">第 2 课</span>
+              <span class="course-tag">数据清洗 · 探索与收尾</span>
+            </div>
+            <h3>清洗数据、做探索分析和整理收尾</h3>
+            <p>先把数据清洗和统计建模分开并固定分析输入表，再在隔离区或独立分支安全试跑新想法；交叉验证折内预处理防泄露，结束时明确合并主线或记账清草稿。</p>
+            <div class="course-foot">
+              <span>进入第 2 课</span>
+              <span>含采纳/放弃双结局演示</span>
+            </div>
+          </a>
 
-        <div class="diagram-frame" role="img" aria-label="T3 Code Worktree 到 PR 一键归档闭环示意图">
-          <svg viewBox="0 0 760 116" xmlns="http://www.w3.org/2000/svg">
-            <rect x="8" y="24" width="152" height="68" rx="6" fill="#ffffff" stroke="#bcc8ce" stroke-width="1.2"/>
-            <text x="84" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#141c24">1. 开独立线程</text>
-            <text x="84" y="73" text-anchor="middle" font-size="12" fill="#4b5866">拉最新 origin/main</text>
+          <a class="course-card" href="./lesson-03-writing.html">
+            <div class="course-top">
+              <span class="course-num">第 3 课</span>
+              <span class="course-tag">综述与论文 · Quarto 转 Word</span>
+            </div>
+            <h3>写中文综述、论文正文和用 Quarto 转 Word</h3>
+            <p>先核全文和 PubMed 编号，提炼中文事实要点再起草正文以消除直译腔；按 5 层顺序改稿并统一术语；在 .qmd 里写作，一键生成规范三线表 Word 并保护 EndNote 引文。</p>
+            <div class="course-foot">
+              <span>进入第 3 课</span>
+              <span>4 步演示 + AI 协议</span>
+            </div>
+          </a>
 
-            <path d="M164 58 L194 58" stroke="#0c6b5c" stroke-width="1.6" fill="none"/>
-            <polygon points="194,53 203,58 194,63" fill="#0c6b5c"/>
+          <a class="course-card" href="./lesson-04-pstack.html">
+            <div class="course-top">
+              <span class="course-num">第 4 课</span>
+              <span class="course-tag">工程纪律 · 5 个高频命令</span>
+            </div>
+            <h3>在科研里使用 poteto-mode 和常用 pstack 命令</h3>
+            <p>不学全套 60 个命令，只掌握 poteto-mode 三条核心工作要求、5 个科研日常命令（/reframe、/interrogate、/bro、/unslop、/recall），以及单模型缓存习惯。</p>
+            <div class="course-foot">
+              <span>进入第 4 课</span>
+              <span>含 5 命令平替速查表</span>
+            </div>
+          </a>
 
-            <rect x="206" y="24" width="152" height="68" rx="6" fill="#ffffff" stroke="#bcc8ce" stroke-width="1.2"/>
-            <text x="282" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#141c24">2. 按路由读规范</text>
-            <text x="282" y="73" text-anchor="middle" font-size="12" fill="#4b5866">AGENTS.md 与 docs/</text>
-
-            <path d="M362 58 L392 58" stroke="#0c6b5c" stroke-width="1.6" fill="none"/>
-            <polygon points="392,53 401,58 392,63" fill="#0c6b5c"/>
-
-            <rect x="404" y="24" width="152" height="68" rx="6" fill="#ffffff" stroke="#bcc8ce" stroke-width="1.2"/>
-            <text x="480" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#141c24">3. 校验并自动提 PR</text>
-            <text x="480" y="73" text-anchor="middle" font-size="12" fill="#4b5866">绿灯挂到侧边栏卡片</text>
-
-            <path d="M560 58 L590 58" stroke="#0c6b5c" stroke-width="1.6" fill="none"/>
-            <polygon points="590,53 599,58 590,63" fill="#0c6b5c"/>
-
-            <rect x="602" y="24" width="150" height="68" rx="6" fill="#e4f2ef" stroke="#0c6b5c" stroke-width="1.4"/>
-            <text x="677" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#0c6b5c">4. 一键合并并归档</text>
-            <text x="677" y="73" text-anchor="middle" font-size="12" fill="#141c24">侧边栏保持清净</text>
-          </svg>
+          <a class="course-card wide" href="./lesson-05-skills.html">
+            <div class="course-top">
+              <span class="course-num">第 5 课</span>
+              <span class="course-tag">持续迭代 · 含 Optional 长期记忆说明</span>
+            </div>
+            <h3>在日常对话里维护规则、迭代 Skill 和可选跨项目记忆</h3>
+            <p>从每次对话顺手往 AGENTS.md 记一行偏好起步，把读文献和改稿的经验存进参考笔记，再用 /reflect 整理成跨课题复用的个人 Skill。文末附付费跨项目记忆工具 Nowledge Mem 的可选适用边界说明。</p>
+            <div class="course-foot">
+              <span>进入第 5 课</span>
+              <span>免费必做层 + Optional 进阶说明</span>
+            </div>
+          </a>
         </div>
-
-        <h3>日常运转规则</h3>
-        <ul>
-          <li><strong>并行开独立 Worktree 线程</strong>：想到 3 个互不干扰的改动，就同时开 3 个新线程各自推进，互不踩脚。</li>
-          <li><strong>收尾默认推分支并关联 PR</strong>：任务通过校验并提交后，由 AI 自动推送并创建 PR（纯问答、无提交或用户明确暂不开 PR 时跳过；目标仓为公开仓时首次推送前须先确认）。</li>
-          <li><strong>复用长窗口时的保鲜原则</strong>：Worktree 是固定工位，Branch 才是任务单。在同一窗口切新任务前，先 <code>git fetch origin</code> 并基于最新 <code>origin/main</code> 原地切新分支；对话拉长后及时 <code>/compact</code>。</li>
-          <li><strong>新项目 Day 0 自动建私仓</strong>：配好 <code>.gitignore</code>（排除密钥、原始/敏感数据和大缓存）并核查无泄露后，默认用 <code>gh repo create --private</code> 建私有远端仓并推初始主干，绝不擅自建公开仓。</li>
-          <li><strong>开工同步与 3 到 6 行人话交接</strong>：多人共仓或多窗口并行时，新线程动手前先查近期提交与未合并 PR（<code>gh pr list --state open</code>），用 3 到 6 行人话交代三件事：最近别人/其他窗口改了什么、有没有文件或方向冲突、是否需要在对方分支上继续。无冲突直接开干，有阻塞先问人。</li>
-        </ul>
       </section>
 
-      <section class="chapter" id="module-2">
-        <h2>模块 2：模型使用习惯、子代理分工与实操避坑</h2>
-        <p class="section-quote">核心原则：把上下文缓存当真金白银来省，把昂贵模型留给高风险评审，用硬规则避开不可逆的平台深坑。</p>
-
-        <h3>1. 单模型优先：慎用同上下文双模型频繁切换</h3>
-        <p>同对话内反复在「规划模型」与「执行模型」间切换，会导致两侧 Prompt / KV Cache 缓存隔离失效、反复冷启动重算，实测往往比全程单跑一个模型更慢更费额度。</p>
-        <ul>
-          <li>日常执行与局部排查：单跑响应快的主力执行模型。</li>
-          <li>复杂架构、深度推理与长文写作：单跑高推理能力模型，一跑到底。</li>
-          <li>需要并行或隔离长上下文时：用「单模型 + 子代理或独立 Worktree 线程」替代同窗口内切模型。</li>
-        </ul>
-
-        <h3>2. 子代理分工与轻量/重流程自动切换</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>任务场景</th>
-                <th>推荐做法</th>
-                <th>原因</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>小范围改动、代码审查发现的小修小补</td>
-                <td>主线程直接动手修</td>
-                <td>省去子代理冷启动开销</td>
-              </tr>
-              <tr>
-                <td>大范围源码调研、多文件日志取证</td>
-                <td>派只读子代理执行，只带回精炼结论</td>
-                <td>防止几十个文件塞爆主上下文</td>
-              </tr>
-              <tr>
-                <td>独立大改动或多方案并行对比</td>
-                <td>派独立 worktree 子代理或新开独立线程</td>
-                <td>文件改动天然隔离，便于横向比较</td>
-              </tr>
-              <tr>
-                <td>高风险架构评审 / 关键代码交叉 Review</td>
-                <td>用不同家族的强模型做外部交叉评审</td>
-                <td>打破原实现者思维惯性，把重模型额度花在刀刃上</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>3. 定时任务记得「解绑当前对话」</h3>
-        <p>T3 Code 的后台定时任务（如每日 PR 摘要、每周依赖巡检）不需要一直开着窗口。但创建时务必设为<strong>与当前对话解绑（独立新会话触发）</strong>，否则每次定时触发都会把已经归档的老对话重新顶回侧边栏。</p>
-
-        <div class="caution-box">
-          <h3>Windows 极高危避坑：Worktree 内严禁使用 mklink /J</h3>
-          <p>切勿为了在多个 worktree 之间共享仓外大数据集而执行 <code>mklink /J</code> 建 NTFS 目录联接。Windows 上执行 <code>git worktree remove</code> 时可能静默穿透联接并清空目标目录里的全部原始文件。共享仓外数据一律使用「环境变量 + 薄路径配置」。</p>
-        </div>
-
-        <ul>
-          <li><strong>Windows 升级不生效排查</strong>：若本机开了 T3 后台常驻服务，更新安装包可能因文件锁无法覆盖主程序，先暂停后台服务再升级即可。</li>
-          <li><strong>跨会话记忆工具（可选）</strong>：若额外接入了记忆库，可在 <code>AGENTS.md</code> 显式约定「历史任务/之前的决定优先查记忆库再核对当前仓库」；若没有，模块 3 的根目录四件套本身就够用。</li>
-        </ul>
-      </section>
-
-      <section class="chapter" id="module-3">
-        <h2>模块 3：项目目录治理与防熵增规范</h2>
-        <p class="section-quote">核心心法：开局只建最小三层骨架，中途靠结案纪律防堆积；不提前搭空壳，不把试错垃圾留在主视野。</p>
-
-        <h3>1. Day 0 最小三层漏斗骨架</h3>
-        <p>新开项目先确认两件事：原始/私有数据在哪（是否含敏感字段）？当前第一个要推进的具体主题是什么？不要提前建一堆 <code>paper1/</code>、<code>models/</code>、<code>figures/</code> 空壳，只建最小三层：</p>
-        <pre><code>&lt;project-root&gt;/
-├── README.md              # 一页纸总地图（只写当前有效态）
-├── AGENTS.md              # AI 开工路由与全仓硬红线
-├── DECISIONS.md           # 关键方法学/工程拍板账本（ADR）
-├── EXPERIMENT_LOG.md      # 探索轮次结案账本（防重复踩坑）
-├── tools/paths.{py,R}     # 读取环境变量 $&lt;PROJECT&gt;_DATA_ROOT 的薄路径助手
-├── 01_data_pipeline/      # 第一层：公共清洗与标准化底库（全项目只建一套）
-├── 02_&lt;first_topic&gt;/      # 第二层：第一个分析主题（后续横向加 03_、04_）
-└── deliverables/          # 第三层：成熟成果装盘区（只消费标准结果表与图）</code></pre>
-
-        <h3>2. 防遗忘根目录四件套</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>文件</th>
-                <th>唯一职责</th>
-                <th>禁止的反模式</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>README.md</code></td>
-                <td>一页纸总地图：数据入口、各模块对应问题、当前状态</td>
-                <td>写成流水账或贴进大段实验细节</td>
-              </tr>
-              <tr>
-                <td><code>AGENTS.md</code></td>
-                <td>开工必读顺序、全仓硬红线、按任务路由到模块文档</td>
-                <td>把所有细节塞进一个几千行巨文件</td>
-              </tr>
-              <tr>
-                <td><code>DECISIONS.md</code></td>
-                <td>按 <code>ADR-001</code> 编号记已拍板口径、日期、理由与放弃方案</td>
-                <td>改口径不记账，或静默删除旧编号</td>
-              </tr>
-              <tr>
-                <td><code>EXPERIMENT_LOG.md</code></td>
-                <td>一行一轮：<code>日期 | 假设 | 核心指标 | Adopted/Dropped | Tag</code></td>
-                <td>只记成功不记失败，导致 AI 反复重跑死胡同</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>3. 三类「多版本」分治与探索结案三步走</h3>
-        <ul>
-          <li><strong>同一主线的先后修订</strong>：单文件 + Git commit / annotated tag，绝不复制 <code>v2</code>、<code>final_final</code>。</li>
-          <li><strong>不同子课题的并行推进</strong>：共享 <code>01_data_pipeline/</code> + 横向独立目录（<code>02_</code>、<code>03_</code>），绝不用长期分叉分支维护不同子课题。</li>
-          <li><strong>临时试错探索</strong>：隔离在 <code>exploratory/</code> 或短期分支内，结案立即执行三步走，根治 <code>round1-round5</code> 堆积：
-            <ol>
-              <li>在 <code>EXPERIMENT_LOG.md</code> 写入 1 行聚合结论（含核心量化数字与 <code>Adopted</code> / <code>Dropped</code>）；</li>
-              <li>打附注标签留底：<code>git tag -a archive/exp-&lt;slug&gt;-YYYYMMDD -m "一句话结论"</code>；</li>
-              <li>执行 <code>git rm</code> 清理一次性试错草稿与对比脚本，让主工作树永远干净。</li>
-            </ol>
-          </li>
-          <li><strong>零顶层噪音</strong>：根目录不堆临时笔记和调试脚本；历史过程稿移入 <code>docs/archive/</code> 并在 <code>AGENTS.md</code> 约定日常会话默认不主动读取。</li>
-        </ul>
-      </section>
-
-      <section class="chapter" id="module-4">
-        <h2>模块 4：脚本克制规范与客观汇报护栏（科研/数据分析可选）</h2>
-        <p class="section-quote">如果你的日常工作不含数据分析或科研写作，可跳过本模块。清晰可读胜过过度抽象，但清晰不等于硬编码。</p>
-
-        <h3>数据分析脚本的 5 条克制底线</h3>
-        <ol>
-          <li><strong>探索隔离 + 四段线性骨架</strong>：探索脚本从第一天起放进 <code>exploratory/</code>；哪怕 40 行也守住四段结构：顶部 3 到 5 行文件头（用途/输入/输出/决策号）→ 顶部集中 <code># Config</code> → 分节线性主逻辑 → 输出标准结果表（CSV / Parquet / JSON）。</li>
-          <li><strong>分析与绘图解耦</strong>：绘图脚本只读标准结果表，绝不把画图与耗时统计建模搅在同一个脚本里。</li>
-          <li><strong>反过度工程、窄职责</strong>：单文件控制在 100 到 500 行；不为单次分析造多余 <code>class</code> 或通用框架；跨脚本高频易抄偏的核心派生口径收拢到唯一薄模块。</li>
-          <li><strong>统计安全与透明清洗</strong>：插补、标准化与特征筛选严格放在交叉验证折内防泄露；清洗不靠猜填补原始值；关键边界留 1 到 3 行内联断言，严禁全局静默吞错。</li>
-          <li><strong>环境与路径卫生</strong>：零硬编码绝对路径与 <code>setwd()</code>，依赖交给 <code>pixi</code> / <code>uv</code> / <code>renv</code> 锁文件管理，临时文件用作用域临时目录自动销毁。</li>
-        </ol>
-
-        <h3>科研分析与 AI 汇报的客观克制铁律（Anti-HARKing）</h3>
-        <ul>
-          <li><strong>禁用绝对化与煽情词</strong>：禁止 AI 输出「实锤」「根因一清二楚」「彻底证明」「重大突破」「顶刊级」等推销式话术。</li>
-          <li><strong>观测事实与候选解释严格分离</strong>：数字、样本量与统计检验是客观观测；机制阐释必须标明「候选解释 / 待检验假设之一」。</li>
-          <li><strong>小样本与事后探索强制降级 + 并列替代解释</strong>：对小样本子集（如 n &lt; 100）或未预注册的事后发现，一律定性为探索性描述，并主动并列均值回归、测量波动、选择偏倚、未测量混杂与多重比较等竞争性解释。</li>
-          <li><strong>Prompt 与文件命名保持中性</strong>：只用客观描述性标题，不把未经证实的机制结论预设进命名里诱导 AI 顺着圆故事。</li>
-        </ul>
-      </section>
-
-      <section class="chapter" id="templates">
-        <h2>可直接套用的根目录模板</h2>
-        <p>新建项目或改造现有仓库时，可以直接复制对应模板让 AI 按你的课题替换占位符后放入项目根目录。</p>
-
-        <div class="template-bar">
-          <div class="segmented" role="tablist" aria-label="选择项目模板">
-            <input type="radio" name="tmpl" id="t-agents" value="agents" checked>
-            <label for="t-agents">AGENTS.md</label>
-            <input type="radio" name="tmpl" id="t-decisions" value="decisions">
-            <label for="t-decisions">DECISIONS.md</label>
-            <input type="radio" name="tmpl" id="t-exp" value="exp">
-            <label for="t-exp">EXPERIMENT_LOG.md</label>
+      <section class="section-block" id="reference">
+        <div class="section-kicker">REFERENCE MANUAL</div>
+        <div class="ref-bar">
+          <div>
+            <h3>工程底座完整参考手册（含模板与完整规则）</h3>
+            <p>如果你想系统查阅 T3 Worktree 到 PR 的完整细节、Windows 避坑清单，或直接复制 AGENTS.md、DECISIONS.md、EXPERIMENT_LOG.md 原始模板，可以直接打开参考手册。</p>
           </div>
-          <button type="button" class="text-action" id="btn-copy-tmpl">复制当前模板</button>
-        </div>
-
-        <div class="template-panel active" id="panel-agents">
-          <pre><code># AGENTS.md — AI 协作导航与全仓红线
-
-&gt; 保持本文件精短（建议 ≤ 80 行）。详细规范放进 `docs/` 并通过下表按需路由。
-
-## 1. 开工必做（每次新线程/新任务自动执行）
-1. **先同步并检查冲突**：运行 `git status --short`、`git fetch origin --prune` 与 `gh pr list --state open`。若基于旧分支或主仓本地 `main` 落后于 `origin/main`，先对齐最新 `origin/main` 并切新任务分支。
-2. **先查账再动工**：依次快速浏览 `README.md` → `DECISIONS.md` → `EXPERIMENT_LOG.md`，不得推翻已拍板口径或重复已证伪路线。
-3. **开场 3–6 行人话交接**（多人或多窗口并行时）：简述近期相关提交/未合 PR、是否与本任务有文件冲突、是否需要基于他人分支继续；无冲突则直接开干。
-
-## 2. 按任务路由阅读（不要一口气读完 `docs/`）
-| 任务类型 | 只读这些文档 |
-|---|---|
-| 数据清洗 / 底库口径 | `01_data_pipeline/README.md` |
-| 某具体主题分析 / 模块开发 | `&lt;module&gt;/README.md` |
-| 前端样式 / 视觉规范（如有） | `docs/design-system.md` |
-| 内容编辑 / 写作口径（如有） | `docs/editorial-guide.md` |
-| 历史归档材料 | `docs/archive/`（**日常会话默认不主动读取**） |
-
-## 3. 全仓硬红线
-- **数据与密钥红线**：严禁将密钥、Token、个人/患者级原始数据、本机绝对路径提交到 Git；仓外原始数据一律通过环境变量 `$&lt;PROJECT&gt;_DATA_ROOT` + `tools/paths.{py,R}` 只读访问。
-- **Windows Worktree 红线**：严禁在任何 worktree 内使用 `mklink /J` 挂载外部目录。
-- **版本与结案纪律**：不复制 `v2`/`final2` 文件；探索轮次结束必须按「写 1 行进 `EXPERIMENT_LOG.md` → 打 `archive/exp-...` tag → `git rm` 清草稿」结案。
-
-## 4. 校验与收尾（Worktree → PR 归档闭环）
-- 改动完成后先跑通本仓库验证命令（例如：`&lt;!-- 替换为你的测试/构建/lint 命令，如 npm run verify 或 pytest --&gt;`）。
-- 验证通过后提交并推送分支，默认主动创建并关联 PR，供人在侧边栏/右上角一键合并并归档对话（纯问答、无提交或用户要求暂不开 PR 时除外；若目标仓库为 Public，首次推送/开 PR 前先确认）。
-</code></pre>
-        </div>
-        <div class="template-panel" id="panel-decisions">
-          <pre><code># DECISIONS.md — 关键决策账本（ADR）
-
-&gt; 规则：按 `ADR-001` 顺序追加记录；口径变更时新增一条 `ADR` 并注明替代旧编号（`Supersedes ADR-XXX`），**严禁静默修改或删除旧编号**。
-
----
-
-## ADR-001：项目初始目录与原始数据边界
-- **日期**：YYYY-MM-DD
-- **状态**：Accepted
-- **决定**：原始/敏感数据存放于仓外只读目录，统一通过环境变量 `$&lt;PROJECT&gt;_DATA_ROOT` 访问，永不提交进 Git；公共清洗逻辑集中于 `01_data_pipeline/`。
-- **理由**：防止敏感数据泄露、避免多副本口径漂移、确保多 worktree / 多机器可复现。
-- **放弃的替代方案**：将原始 CSV 直接拷贝进仓库或用 Windows `mklink /J` 挂载（后者在 `git worktree remove` 时存在误清空风险）。
-- **关联指针**：`tools/paths.{py,R}`、`.gitignore`
-
-&lt;!-- 新增决策请复制下方模板：
-## ADR-002：&lt;简明决策标题&gt;
-- **日期**：YYYY-MM-DD
-- **状态**：Accepted | Superseded by ADR-XXX
-- **决定**：&lt;1–3 句清晰口径&gt;
-- **理由**：&lt;核心依据&gt;
-- **放弃的替代方案**：&lt;备选及放弃原因&gt;
-- **关联指针**：&lt;相关 PR / commit / 脚本路径&gt;
---&gt;
-</code></pre>
-        </div>
-        <div class="template-panel" id="panel-exp">
-          <pre><code># EXPERIMENT_LOG.md — 探索轮次结案账本
-
-&gt; 规则：**一行一轮探索，无论成功（`Adopted`）还是证伪（`Dropped`）都必须登记**，防止自己和 AI 反复重跑死胡同。
-&gt; 结案三步走：① 登记本表 1 行 → ② `git tag -a archive/exp-&lt;slug&gt;-YYYYMMDD -m "..."` → ③ `git rm` 清理探索草稿。
-
-| 日期 | 探索主题 / 检验假设 | 关键口径与核心指标（客观数字） | 结论 | 留底 Git Tag / PR |
-|---|---|---|---|---|
-| YYYY-MM-DD | 示例：对比方法 A 与方法 B 在基线子集的稳定性 | 样本 n=xxx；方法 A 指标=0.xx，方法 B 指标=0.xx（探索性对比） | `Dropped` / `Adopted` | `archive/exp-demo-YYYYMMDD` |
-</code></pre>
+          <div class="ref-links">
+            <a class="btn-outline" href="./workflow-guide.html">打开工程参考手册</a>
+            <a class="text-action" href="./skill.md">单文件完整版 (.md)</a>
+          </div>
         </div>
       </section>
 
-      <footer class="doc-footer">
-        <span>面向 AI 的标准索引：<a href="./llms.txt">llms.txt</a> · 单文件原文：<a href="./skill.md">skill.md</a></span>
-        <span>可直接按需拆分或安装为 Agent Skill</span>
+      <footer class="page-footer">
+        <span>科研 AI 协作实战课程（共 5 课）</span>
+        <span>全部页面同步提供纯 Markdown 协议，供 AI 按需读取</span>
       </footer>
     </main>
   </div>
 
-  <script id="raw-markdown-data" type="application/json">{"skill": "---\nname: t3-project-workflow\ndescription: >-\n  Portable T3 Code workflow and AI-assisted project governance playbook. Use when\n  setting up T3 Code worktree-to-PR workflows, bootstrapping a new project repo,\n  cleaning up chaotic threads/directories, adopting anti-entropy project docs\n  (AGENTS.md / DECISIONS.md / EXPERIMENT_LOG.md), designing subagent/model usage\n  habits, or onboarding a new user's AI to selectively adopt these practices.\n---\n\n# T3 Code 与 AI 项目管理实战协议（`t3-project-workflow`）\n\n> 核心理念：**线程速朽、文档常青、探索有结案、收尾靠 PR 一键归档。**\n> 原则：本 Skill 按**渐进式按需加载**设计——不要一口气全盘照搬或强推所有条款，只根据用户的实际场景读取对应模块。\n\n---\n\n## 一、首次引入时的「按需学习 / 裁剪」流程\n\n当用户第一次把本 Skill 发给你，让你“学习一下”“看看哪些有用”或“帮我配到自己的环境里”时，按以下 3 步执行：\n\n1. **先做轻量诊断（最多问 2–3 个短问题，如果上下文已明确则直接判断）**：\n   - 你平时主要做什么项目？（软件工程 / 数据分析与科研 / 内容与文档项目）\n   - 你是否使用 T3 Code + GitHub（或 GitLab）？是单人开发还是多人共仓？\n   - 操作系统是 Windows 还是 macOS / Linux？\n2. **给出“推荐采纳清单”与“可跳过清单”**：\n   - 把下表 4 个模块拆成「立即可用（高收益低成本）」「按需选用」「暂不需要」，用人话讲清每项解决什么痛点。\n3. **只落地用户点头的模块**：\n   - 征得确认后，帮用户把选中的习惯写成对应落点（例如全局规则文件、项目根目录 `AGENTS.md`、或初始化项目四件套），**不要把未选中的重规则硬塞进用户的全局提示词**。\n\n---\n\n## 二、按需路由表（单次任务只读相关模块）\n\n| 当前需求 / 场景 | 只读这 1 份参考文档 | 核心收益 |\n|---|---|---|\n| 配置 T3 Code 日常工作流、解决侧边栏对话堆积、新项目上私有仓、多人/多窗口协作冲突 | [`references/01-t3-worktree-pr-loop.md`](./references/01-t3-worktree-pr-loop.md) | 跑通「1 任务 = 1 Worktree 线程 → PR → 一键合并归档」闭环 |\n| 优化模型选择与 token 成本、安排子代理/定时任务、避免 Windows 下 worktree 踩坑 | [`references/02-t3-models-and-pitfalls.md`](./references/02-t3-models-and-pitfalls.md) | 避开双模型缓存失效、定时任务顶出老窗口、Windows 目录联接删数据等坑 |\n| 新开中长期/探索型项目、搭最小目录骨架、整理混乱的 `v2`/`round1-5` 试错文件 | [`references/03-project-repo-governance.md`](./references/03-project-repo-governance.md) | 落地最小三层骨架、根目录防遗忘四件套与探索结案三步走 |\n| 写/审查 R 或 Python 数据分析脚本、防止科研汇报过度推断与事后圆故事 | [`references/04-research-code-and-rigor.md`](./references/04-research-code-and-rigor.md) | 保持脚本轻量透明、分析绘图解耦、观测事实与候选解释严格分离 |\n\n配套模板（按需复制改写，不强行全套照搬）：\n- [`templates/AGENTS.md.tmpl`](./templates/AGENTS.md.tmpl) — 精简版项目 AI 导航与文档路由表\n- [`templates/DECISIONS.md.tmpl`](./templates/DECISIONS.md.tmpl) — 关键拍板账本（ADR）\n- [`templates/EXPERIMENT_LOG.md.tmpl`](./templates/EXPERIMENT_LOG.md.tmpl) — 探索轮次结案账本\n\n---\n\n## 三、一页纸速览（6 条最值得先落地的黄金习惯）\n\n如果用户只想先试最有效、零负担的几条，优先推荐这 6 条：\n\n1. **1 个想法 = 1 个独立 Worktree 线程，收尾默认开 PR**：人只在右上角看结果、点“合并 PR”并顺手归档对话，让侧边栏永远只剩“此刻还在干的活”。\n2. **新项目 Day 0 自动配 `.gitignore` + 建私有远端仓**：绝不擅自建 public 仓；从第一天起就能用 PR 闭环与云端备份。\n3. **把“部门记忆”搬进 `AGENTS.md` + `docs/` 路由表**：规矩写进仓库而不是困在几百条聊天记录里，新线程一睁眼就能按任务只读对应文档。\n4. **开工先 `git fetch` 对齐 `origin/main` + 3–6 行人话交接**：避免基于旧分支开工和多人/多窗口文件打架。\n5. **探索轮次严格结案（1 行记账 → 打 Git Tag → `git rm` 清草稿）**：既能随时回溯历史试错，又让工作区永远只有当前有效主线。\n6. **原始/敏感数据永不进 Git，且 Windows Worktree 严禁 `mklink /J`**：仓外只读数据一律通过环境变量 + 薄路径配置访问。\n", "m1": "# 模块 1：T3 Code 速朽线程与 Worktree → PR 一键归档闭环\n\n> 核心心智：**在 T3 Code 里，把每个 Worktree 对话当成一位独立开发者，而不是常年不关的“部门聊天群”。**\n\n---\n\n## 1. 为什么要告别「长期部门窗口」？\n\n常见新手痛点：按模块常驻 5–7 个窗口（例如“设计”“工程”“文档”“数据”），聊上几百轮后很快会遇到三大问题：\n- **上下文发沉**：AI 容易拿几天前已被改掉的旧代码印象做判断。\n- **分支严重滞后**：窗口一直停在第一天建出来的旧分支上，落后主干几十个提交，合并时冲突爆炸。\n- **侧边栏失控**：做完的和没做完的对话堆在一起，完全分不清哪些还在推进、哪些早就办完了。\n\n## 2. 推荐常态：T3-Native 速朽线程 + PR 归档闭环\n\n### 日常运转节奏（3 步）\n1. **想到几个独立改动，就同时开几个新 Worktree 线程**  \n   每个线程自动拿到独立目录和分支，并行开发互不踩脚。\n2. **每个线程自己跑完「同步 → 改动 → 校验 → 提交 → 推送 → 建 PR」**  \n   AI 完成核验后，默认主动创建并关联 PR（在 T3 Code 中优先用原生 PR 工具，或在终端用 `gh pr create`），让 PR 状态直接挂到线程卡片/右上角。\n3. **人只做最终确认：点「合并 PR」→ 顺手归档线程**  \n   合并进主干后，把该对话归档进“已搞定”。**左侧边栏永远只显示此刻还在干的活。**\n\n### 什么情况跳过自动提 PR？\n- 纯问答、只读调研、无代码/文档提交；\n- 用户明确说“先别开 PR”或“直接本地试一下”；\n- **公开仓安全门禁**：如果目标远端仓是 Public（公开仓），首次推送或开 PR 前必须先请用户确认。\n\n---\n\n## 3. 如果确实需要复用同一个长窗口怎么办？\n\n记住一句话：**Worktree 是硬盘上的固定工位，Branch 才是每次的任务单。**\n\n在同一个窗口切换新任务时，必须守住两条纪律：\n1. **绝不死守旧分支**：新任务开始前先 `git fetch origin`，直接基于最新 `origin/main` 原地切出一条新分支（例如 `git checkout -B feat/<slug> origin/main`），把旧分支包袱彻底清零。\n2. **及时给上下文减负**：对话拉长后主动执行 `/compact` 压缩上下文；一个大阶段完成后，把关键约定沉淀到仓库文档里，再归档老窗口换新线程。\n\n---\n\n## 4. 新项目 Day 0 自动托管私有远端仓\n\n每当新建一个本地项目时，不要一直只放在本地硬盘上，建议第一天就让 AI 按顺序做完冷启动：\n1. `git init` 初始化仓库；\n2. 配好 `.gitignore`（明确排除密钥、`.env`、原始/敏感/患者级数据、大体积缓存与中间产物）；\n3. 核查待提交文件零敏感泄露；\n4. **默认自动创建并关联私有远端仓**（如 `gh repo create --private --source=. --remote=origin --push`）并推送初始主干——**绝不擅自建公开仓**。\n\n好处：从第一天起就能享受「Worktree → PR → 一键合并归档」闭环，同时自动获得云端备份与跨设备/多人协作底座。\n\n---\n\n## 5. 开工前同步主干 + 3–6 行人话工作交接\n\n当你同时开多个窗口，或者和同事共用同一个 GitHub 仓库时，容易出现“刚在右上角合并了 PR，但本地主仓 `main` 还停在旧提交”或“两个窗口同时改同一个文件”的情况。\n\n### 开工必做动作（可写进全局规则或项目 `AGENTS.md`）\n1. 动手前先执行 `git status --short` 和 `git fetch origin --prune`。\n2. 如果主仓本地默认分支干净但落后于 `origin/main`，先快进同步，避免新对话基于过期代码开工。\n3. 查看近期 `origin/main` 提交与当前未合并 PR（`gh pr list --state open`）。\n\n### 开场 3–6 行人话交接（多人共仓或多窗口并行时极其好用）\nAI 动手前先向你简短交代 3 件事：\n- **(a) 最近变了什么**：协作者或其他窗口刚合入了哪些与当前任务相关的改动；\n- **(b) 有没有冲突**：和本次任务是否存在文件重叠、未合并 PR 依赖或待拍板事项；\n- **(c) 怎么接着干**：是否需要在对方分支基础上继续。\n\n**原则**：无冲突和阻塞时，交代完直接开干；有文件打架或方向依赖时，先讲清再等你拍板。\n\n---\n\n## 6. 把「部门记忆」搬进仓库，新线程才能一睁眼就懂规矩\n\n速朽线程之所以能成立，核心在于**规矩不靠人反复口头讲，而是落在仓库的 `AGENTS.md` + `docs/` 路由表里**：\n- 根目录 `AGENTS.md` 保持精短，写清开工必读顺序、全仓硬红线、验证命令（如 `npm run verify` / `pytest`）和一张「任务 → 文档」路由表；\n- 只有改到设计时才读 `docs/design-system.md`，改到内容口径时才读 `docs/editorial-guide.md`——既不丢记忆，又不塞爆上下文。\n\n### 本机前置条件（一次性配置，约 30 秒）\n在终端运行 `gh auth status` 检查 GitHub CLI 登录态；未登录时运行 `gh auth login` 授权一次，之后所有新线程就都能自动推分支、建 PR、挂绿灯。\n", "m2": "# 模块 2：模型使用习惯、子代理分工与实操避坑\n\n> 核心原则：**把上下文缓存当真金白银来省，把昂贵模型留给高风险评审，用硬规则避开不可逆的平台深坑。**\n\n---\n\n## 1. 单模型优先：慎用同上下文「双模型来回切换」\n\n### 真实踩坑结论\n很多工具提供“规划模型 + 执行模型自动切换（Orchestrator 类双模型）”模式，但实际在长上下文会话里频繁切模型往往**得不偿失**：\n- 两侧模型的 Prompt / KV Cache 彼此隔离，每次切换都会触发冷启动重算；\n- 实测中往返几次的缓存失效开销，往往比全程单跑一个主模型更慢、更费 token。\n\n### 推荐策略\n- **日常执行 / 常规排查 / 局部改造**：直接单跑响应快、性价比高的主力执行模型。\n- **复杂架构 / 深度推理 / 严谨写作**：直接单跑高推理能力模型，一跑到底。\n- **需要并行或隔离长上下文时**：用 **「单模型 + 子代理 / 独立 Worktree 线程」** 替代同窗口内切模型，既保住主线程缓存，又隔离杂音。\n\n---\n\n## 2. 子代理（Subagent）与多模型分工边界\n\n不要什么事都拉子代理，也不要把大杂烩全塞主对话：\n\n| 场景 | 推荐做法 | 原因 |\n|---|---|---|\n| 普通单文件/小范围改动、代码审查发现的小修小补 | 主线程直接自己改 | 启动子代理的冷启动成本高于直接动手 |\n| 广泛源码调研、多文件并行排查、长日志取证 | 派只读子代理执行，只带回精炼结论 | 避免几十个文件塞爆主对话上下文 |\n| 独立的大改动或并行方案对比 | 派独立 worktree 子代理（或新开独立线程） | 文件修改天然隔离，方便对比择优 |\n| 高风险架构评审 / 关键代码交叉 Review | 用**不同家族的强模型**做独立 Review（不带原实现者的思维惯性） | 异构模型交叉评审更容易抓出盲区；同时省下昂贵模型额度，不拿它跑杂活 |\n\n**轻量 vs 重流程自动切换原则**（避免杀鸡用牛刀）：\n- 简单问答、概念解释、轻量文案修改 → 直接答，不走重型多步流程；\n- 跨文件重构、数据管线/CI 门禁、复杂 Bug 根因排查、高严谨度交付 → 主动先对齐最小方案、验证有实测证据（区分实测/推断/猜测）、能自己跑验证的绝不推给用户。\n\n---\n\n## 3. T3 Code 后台定时任务：记得「解绑当前对话」\n\n如果你在 T3 Code 里配了定时任务（例如每天汇总一次协作者的 GitHub PR 动向、每周例行检查依赖或更新脚本）：\n- 定时任务由后台调度执行，**不需要把聊天窗口一直开着**。\n- **关键坑点**：如果创建定时任务时绑定了当前对话，每次定时触发都会把已经归档的老对话重新顶回侧边栏！\n- **推荐做法**：把定时任务设为**与当前对话解绑（使用独立会话/新会话触发）**，让主工作区侧边栏保持清净。\n\n---\n\n## 4. 如果你有跨会话记忆工具（可选）\n\n如果你额外使用了跨会话记忆工具或知识库：\n- 在项目 `AGENTS.md` 里显式写明语义约定（例如“当我说‘记忆库/之前的决定/历史任务’时，优先查记忆库再对照当前仓库文件”），减少 AI 在“当前聊天记录”和“外部记忆库”之间的指代歧义；\n- **只读核查优先**：检索历史记忆时先查清演进链并与当前代码交叉核对，不要盲信过时的旧摘要。\n- 如果暂时没有外部记忆工具也完全没关系——**模块 3 的根目录四件套（`README.md` / `AGENTS.md` / `DECISIONS.md` / `EXPERIMENT_LOG.md`）就是最稳、零依赖的仓库级长期记忆。**\n\n---\n\n## 5. Windows 实操血泪避坑清单\n\n如果你在 Windows 上用 T3 Code，这两条务必提前避雷：\n\n### 避坑 1（极高危）：Worktree 里严禁使用 `mklink /J` 共享数据目录！\n- **血泪原理**：很多人想在多个 worktree 之间共享一份仓外大数据集，会顺手用 `mklink /J` 建 NTFS 目录联接。但在 Windows 上，当你执行 `git worktree remove` 清理 worktree 时，**Git 可能静默穿透目录联接，直接清空目标目录里的全部原始文件！**\n- **正确做法**：仓外数据一律放在固定只读目录，项目里通过**环境变量 + 极薄路径配置**（如 `$PROJECT_DATA_ROOT` + `tools/paths.py`）访问，**绝不在 worktree 里建 junction**。\n\n### 避坑 2：自动更新不生效 / 文件锁占用\n- 如果你在 Windows 上额外配了 T3 Code 后台常驻服务（headless service / 计划任务），桌面端点击升级重启后可能版本没变——原因通常是后台进程锁住了主程序和 `server.asar` 文件。\n- 遇到升级反复不生效时，先暂停后台常驻进程再执行更新，更新后再恢复。\n\n### 避坑 3：隐私与敏感信息防泄漏红线\n- 任何 API Key、Token、Cookie、个人隐私或患者级原始数据、以及带本机用户名的绝对路径（如 `C:\\Users\\你的名字\\...`），一律不进 Git 仓库、不写进可复用的公共模板或 Skill。\n", "m3": "# 模块 3：项目目录治理与防熵增规范（中长期/探索型项目通用）\n\n> 核心心法：**开局只建最小三层骨架，中途靠结案纪律防堆积；不提前搭空壳，不把试错垃圾留在主视野。**\n\n---\n\n## 1. Day 0 开仓引导：先问清 2 件事，再建最小三层漏斗\n\n新开一个分析、研究或探索型项目时，**切忌一上来就套大而全的死板模板**（比如提前建好 `paper1/`、`models/`、`figures/`、`archive/`），方向一调整全都会变成空壳或名不副实。\n\n开仓前先确认两件事：\n1. **原始/私有数据在哪、体积多大、是否含隐私/敏感字段？**\n2. **当前第一个要推进的具体主题或核心问题是什么？**\n\n随后按**最小三层漏斗**建目录：\n\n```text\n<project-root>/\n├── README.md              # 一页纸总地图（只写当前有效态）\n├── AGENTS.md              # AI 开工路由与全仓硬红线\n├── DECISIONS.md           # 关键方法学/工程拍板账本（ADR）\n├── EXPERIMENT_LOG.md      # 探索轮次结案账本（防重复踩坑）\n├── tools/\n│   └── paths.{py,R}       # 读取环境变量 $<PROJECT>_DATA_ROOT 的极薄路径助手\n├── 01_data_pipeline/      # 第一层：公共清洗与标准化底库（全项目只建一套）\n├── 02_<first_topic>/      # 第二层：第一个主题模块（后续新方向横向加 03_、04_）\n└── deliverables/          # 第三层：成熟成果装盘区（论文稿件/汇报/成品，只消费标准结果表与图）\n```\n\n*(纯软件工程项目可直接复用这套「根目录四件套 + 结案纪律」，业务目录按语言生态惯例组织即可。)*\n\n---\n\n## 2. 防遗忘根目录「四件套」（开仓即建，长期保持精短）\n\n这四个文件就是项目的**永久外部大脑**，让任何新开的 AI 线程一睁眼就知道全局现状和禁区：\n\n| 文件 | 唯一职责 | 常见反模式（禁止） |\n|---|---|---|\n| `README.md` | **一页纸总地图**：底库入口、各模块对应什么问题、当前有效状态 | 写成流水账日志，或贴进大段实验细节 |\n| `AGENTS.md` | **AI 导航与红线**：开工必读顺序、全仓硬红线、按任务路由到对应模块/文档 | 把全仓所有细节塞进一个几千行大文件里 |\n| `DECISIONS.md` | **拍板账本（ADR）**：按 `ADR-001` 编号记已拍板口径、日期、为什么这么选、放弃了哪些替代方案 | 改了口径不记账，或静默删除旧编号导致无从追溯 |\n| `EXPERIMENT_LOG.md` | **探索结案账本**：一行一轮 `日期 \\| 主题/假设 \\| 核心指标 \\| 结论(Adopted/Dropped) \\| Git Tag` | 写长篇报告；或者只记成功不记失败，导致 AI 反复重跑已证伪路线 |\n\n---\n\n## 3. Day N 防失控纪律：动工前查账 + 三类版本分治\n\n### 铁律一：动工前先查账\n每次提出新方案、写新分析或让 AI 调研新路径前，**必须先读 `DECISIONS.md` 与 `EXPERIMENT_LOG.md`**——已拍板的口径不能悄悄漂移，已证伪的路线绝不重复踩坑。\n\n### 铁律二：三类「多版本」严格分治（告别 `v2`/`final2`/`round1–round5`）\n很多人项目越做越乱，是因为把三种完全不同的“多版本”混为一谈：\n\n| 场景 | 正确做法 | 禁止做法 |\n|---|---|---|\n| **同一主线/文稿的先后修订** | 单文件 + Git commit + annotated tag | 复制 `report_v2.md`、`final_final2.docx` |\n| **不同子课题/子方向的并行推进** | 共享 `01_data_pipeline/` + 横向独立目录（`02_`、`03_`） | 用长期分叉的 Git 分支各自维护不同子课题 |\n| **临时试错与探索对比** | 放进隔离区（`exploratory/`）或短期分支/worktree，结案即合入或清理 | 把试错脚本长期混在正式主线目录里 |\n\n### 铁律三：探索轮次「结案三步走」\n每一轮探索性实验做完（无论成功还是证伪），必须立刻走完这三步，根治草稿堆积：\n1. **记 1 行聚合结论**：写入 `EXPERIMENT_LOG.md`（包含日期、假设、核心量化指标、`Adopted` 或 `Dropped`）；\n2. **打附注标签留底**：`git tag -a archive/exp-<slug>-YYYYMMDD -m \"一句话结论\"`（随时可 `git checkout` 回看当时完整现场）；\n3. **清理草稿文件**：`git rm` 删掉一次性探索草稿与临时对比脚本，让主工作树永远只剩当前有效主线。\n\n### 铁律四：零顶层噪音\n- 禁止在仓库根目录随手堆放临时交接 `.md`、测试输出或一次性调试脚本；\n- 确需保留的历史过程稿统一移入 `docs/archive/`，并在 `AGENTS.md` 中明确约定**日常会话默认不主动读取 `docs/archive/`**，防止过时材料污染上下文。\n\n---\n\n## 4. 数据与路径安全底线\n\n1. **原始/私有数据永不进 Git**：大体积原始数据、个人/患者级表与敏感字段全部放在仓外只读目录，只通过环境变量 + 薄路径助手访问，开仓首日配齐 `.gitignore`。\n2. **绝不跨项目复制原始数据**：下游分析通过只读路径引用公共底库，避免多份拷贝悄悄漂移。\n", "m4": "# 模块 4（科研/数据分析可选）：脚本克制规范与客观汇报护栏\n\n> 如果你的日常工作不包含数据分析或科研写作，可以跳过本模块。\n> 核心心法：**清晰可读胜过过度抽象，但清晰不等于硬编码；数字与统计检验是事实，机制阐释永远只是候选假设。**\n\n---\n\n## 一、数据分析脚本（R / Python）的 5 条克制底线\n\nAI 写科研/数据分析代码最常见的毛病是两极分化：要么写成一团乱麻的千行巨无霸 + 硬编码路径，要么过度工程造出一堆 `class`、状态机和自建框架让合作者根本看不懂核心统计步骤。建议给 AI 加上这 5 条约束：\n\n### 1. 探索隔离 + 统一四段线性骨架（哪怕 40 行探索脚本也守住）\n- 探索性脚本从第一天起放进固定隔离目录（如 `exploratory/`），绝不与正式编号脚本混放。\n- 每个分析脚本保持清晰四段结构：\n  1. **顶部 3–5 行文件头**：写清用途（或对应表/图）、输入路径、输出路径、关联决策号（如 `ADR-003`）；\n  2. **顶层 `# ---- Config ----` 集中区**：路径、变量清单、协变量、阈值集中声明，零散落 magic numbers；\n  3. **分节线性主逻辑（`# ---- Step N ----`）**：显式写出数据处理和核心统计/建模调用，注释只写“数据流路标 + 科学/格式坑为什么”，不写复述代码的废话；\n  4. **输出干净标准结果表**：落盘为 CSV / Parquet / 纯聚合 JSON。\n\n### 2. 分析与绘图严格解耦\n- **绘图脚本只读标准结果表**，绝不把画图代码与耗时建模/主统计分析搅在同一个脚本里。改配色、调字号时不需要重跑模型。\n\n### 3. 反过度工程、窄职责\n- 单文件尽量控制在 **100–500 行**；超过 ~600 行且混装多个独立问题时，按步骤拆成窄职责脚本。\n- 优先使用生态成熟标准包；绝不为单次分析造多余的 `class`、通用 pipeline runner、复杂自建缓存/日志框架。\n- 允许 2–3 处清晰重复以保持统计步骤一眼可见；但跨脚本高频且易抄偏的**核心派生口径**（入排掩码、单位换算、结局分母等）必须收拢到唯一薄模块或上游配置表，避免各抄一遍出现口径漂移。\n\n### 4. 统计安全与透明清洗（零静默暗坑）\n- **防数据泄露**：缺失插补、标准化、编码、特征筛选必须严格在交叉验证折内完成，绝不在切分前拟合全表。\n- **清洗过程全透明**：清洗脚本绝不靠猜填补原始观测值、不混入下游建模；每步筛选与合并检查主键唯一性与样本量变化。\n- **简短内联 fail-fast**：关键边界留 1–3 行断言（缺列、主键重复、join 行数异常、模型收敛状态）；严禁全局静默吞错（如全局 `filterwarnings(\"ignore\")` / 裸 `except:` / 大段 `suppressWarnings()`）。\n\n### 5. 环境与路径卫生\n- **零硬编码绝对路径**：严禁 `C:/Users/...`、`/Users/...`、`setwd()`，以及在分析脚本内部 `pip install` / `install.packages()`。\n- 依赖交由项目级锁文件统一管理（如 Python 用 `pixi` / `uv`，R 用 `renv`），保证换机器可复现。\n- 临时文件一律用作用域临时目录（Python `tempfile.TemporaryDirectory()` / R `withr::local_tempdir()`），退出自动清理。\n\n---\n\n## 二、科研分析与 AI 汇报的客观克制铁律（Anti-HARKing）\n\nAI 天然喜欢“迎合用户”并顺着数字讲一个听起来很精彩的因果故事，在科研或商业数据分析中这是极大隐患。建议把下面 4 条写进全局规则或项目 `AGENTS.md`：\n\n1. **禁用绝对化与煽情词**  \n   严禁 AI 在分析报告、实验记账或 Prompt 中使用“实锤”“根因一清二楚”“彻底证明”“铁证”“重大突破”“顶刊级”等断言式或吹捧式措辞。\n2. **观测事实与候选解释严格分离**  \n   样本量、数值、效应量与统计检验结果是客观观测；任何生物学、临床或业务机制阐释必须显式标注为**「候选解释 / 待检验假设之一」**，绝不把相关性、亚组比较或事后拆解直接写成因果结论。\n3. **小样本与事后探索强制降级 + 并列替代解释**  \n   对小样本子集（例如 $n<100$ 或交叉表单元仅个位数至十几例）及未预先注册的探索性发现，**一律定性为探索性描述（hypothesis-generating）**，并要求 AI 主动并列竞争性非机制解释：\n   - 均值回归 / 阈值附近测量波动；\n   - 随访留存或抽样选择偏倚；\n   - 未测量的混杂因素（如干预变更、依从性差异）；\n   - 多重比较带来的偶然性。\n4. **指令与命名保持中性**  \n   给 AI 下发 Prompt、给脚本/输出表命名、或在 `EXPERIMENT_LOG.md` 记账时，只用客观描述性名称（例如“12月→24月配对子集状态分布”），不把未经证实的机制结论预设进标题里，防止诱导 AI 顺着前提圆故事。\n", "tmpl_agents": "# AGENTS.md — AI 协作导航与全仓红线\n\n> 保持本文件精短（建议 ≤ 80 行）。详细规范放进 `docs/` 并通过下表按需路由。\n\n## 1. 开工必做（每次新线程/新任务自动执行）\n1. **先同步并检查冲突**：运行 `git status --short`、`git fetch origin --prune` 与 `gh pr list --state open`。若基于旧分支或主仓本地 `main` 落后于 `origin/main`，先对齐最新 `origin/main` 并切新任务分支。\n2. **先查账再动工**：依次快速浏览 `README.md` → `DECISIONS.md` → `EXPERIMENT_LOG.md`，不得推翻已拍板口径或重复已证伪路线。\n3. **开场 3–6 行人话交接**（多人或多窗口并行时）：简述近期相关提交/未合 PR、是否与本任务有文件冲突、是否需要基于他人分支继续；无冲突则直接开干。\n\n## 2. 按任务路由阅读（不要一口气读完 `docs/`）\n| 任务类型 | 只读这些文档 |\n|---|---|\n| 数据清洗 / 底库口径 | `01_data_pipeline/README.md` |\n| 某具体主题分析 / 模块开发 | `<module>/README.md` |\n| 前端样式 / 视觉规范（如有） | `docs/design-system.md` |\n| 内容编辑 / 写作口径（如有） | `docs/editorial-guide.md` |\n| 历史归档材料 | `docs/archive/`（**日常会话默认不主动读取**） |\n\n## 3. 全仓硬红线\n- **数据与密钥红线**：严禁将密钥、Token、个人/患者级原始数据、本机绝对路径提交到 Git；仓外原始数据一律通过环境变量 `$<PROJECT>_DATA_ROOT` + `tools/paths.{py,R}` 只读访问。\n- **Windows Worktree 红线**：严禁在任何 worktree 内使用 `mklink /J` 挂载外部目录。\n- **版本与结案纪律**：不复制 `v2`/`final2` 文件；探索轮次结束必须按「写 1 行进 `EXPERIMENT_LOG.md` → 打 `archive/exp-...` tag → `git rm` 清草稿」结案。\n\n## 4. 校验与收尾（Worktree → PR 归档闭环）\n- 改动完成后先跑通本仓库验证命令（例如：`<!-- 替换为你的测试/构建/lint 命令，如 npm run verify 或 pytest -->`）。\n- 验证通过后提交并推送分支，默认主动创建并关联 PR，供人在侧边栏/右上角一键合并并归档对话（纯问答、无提交或用户要求暂不开 PR 时除外；若目标仓库为 Public，首次推送/开 PR 前先确认）。\n", "tmpl_decisions": "# DECISIONS.md — 关键决策账本（ADR）\n\n> 规则：按 `ADR-001` 顺序追加记录；口径变更时新增一条 `ADR` 并注明替代旧编号（`Supersedes ADR-XXX`），**严禁静默修改或删除旧编号**。\n\n---\n\n## ADR-001：项目初始目录与原始数据边界\n- **日期**：YYYY-MM-DD\n- **状态**：Accepted\n- **决定**：原始/敏感数据存放于仓外只读目录，统一通过环境变量 `$<PROJECT>_DATA_ROOT` 访问，永不提交进 Git；公共清洗逻辑集中于 `01_data_pipeline/`。\n- **理由**：防止敏感数据泄露、避免多副本口径漂移、确保多 worktree / 多机器可复现。\n- **放弃的替代方案**：将原始 CSV 直接拷贝进仓库或用 Windows `mklink /J` 挂载（后者在 `git worktree remove` 时存在误清空风险）。\n- **关联指针**：`tools/paths.{py,R}`、`.gitignore`\n\n<!-- 新增决策请复制下方模板：\n## ADR-002：<简明决策标题>\n- **日期**：YYYY-MM-DD\n- **状态**：Accepted | Superseded by ADR-XXX\n- **决定**：<1–3 句清晰口径>\n- **理由**：<核心依据>\n- **放弃的替代方案**：<备选及放弃原因>\n- **关联指针**：<相关 PR / commit / 脚本路径>\n-->\n", "tmpl_experiment": "# EXPERIMENT_LOG.md — 探索轮次结案账本\n\n> 规则：**一行一轮探索，无论成功（`Adopted`）还是证伪（`Dropped`）都必须登记**，防止自己和 AI 反复重跑死胡同。\n> 结案三步走：① 登记本表 1 行 → ② `git tag -a archive/exp-<slug>-YYYYMMDD -m \"...\"` → ③ `git rm` 清理探索草稿。\n\n| 日期 | 探索主题 / 检验假设 | 关键口径与核心指标（客观数字） | 结论 | 留底 Git Tag / PR |\n|---|---|---|---|---|\n| YYYY-MM-DD | 示例：对比方法 A 与方法 B 在基线子集的稳定性 | 样本 n=xxx；方法 A 指标=0.xx，方法 B 指标=0.xx（探索性对比） | `Dropped` / `Adopted` | `archive/exp-demo-YYYYMMDD` |\n"}</script>
   <script>
     (function () {
-      const rawData = JSON.parse(document.getElementById('raw-markdown-data').textContent);
-      const previewEl = document.getElementById('prompt-preview');
-      const feedbackEl = document.getElementById('copy-feedback');
-      const copyPromptBtn = document.getElementById('btn-copy-prompt');
-      const copyMdBtn = document.getElementById('btn-copy-md');
-      const copyTmplBtn = document.getElementById('btn-copy-tmpl');
+      const isHosted = /^https?:$/i.test(window.location.protocol)
+        && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+        && !/\.localhost$/i.test(window.location.hostname);
 
-      const isHosted = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-        && window.location.hostname !== 't3-page.localhost'
-        && window.location.hostname !== 'localhost'
-        && window.location.hostname !== '127.0.0.1';
+      const llmsUrl = isHosted
+        ? new URL('./llms.txt', window.location.href).href
+        : './llms.txt';
 
-      function resolveUrl(rel) {
-        return new URL(rel, window.location.href).href;
-      }
+      const promptText = isHosted
+        ? '请先读取这份科研 AI 协作课程的按需索引：' + llmsUrl + '\n不要一次性给我灌输全部 5 课内容。先问我 2 个简短问题（我目前处于课题哪个阶段、是否已用 Git），然后只抓取与我当前阶段最相关的那一课协议，用中文大白话带我落地。'
+        : '请先了解我目前的课题阶段（开题建仓 / 数据清洗与探索 / 中文综述与论文写作 / 日常命令与纪律 / 沉淀个人规则），每次只聚焦当前最急需的一步，用中文大白话带我搭建并落地，不要一次性塞给我大量规则。';
 
-      function getSelectedProfile() {
-        const checked = document.querySelector('input[name="profile"]:checked');
-        return checked ? checked.value : 'all';
-      }
+      const box = document.getElementById('index-prompt-preview');
+      const btn = document.getElementById('btn-copy-index-prompt');
+      const fb = document.getElementById('index-copy-feedback');
+      box.textContent = promptText;
 
-      function buildMarkdown(profile) {
-        const parts = [rawData.skill, rawData.m1, rawData.m2, rawData.m3];
-        if (profile !== 't3') {
-          parts.push(rawData.m4);
-        }
-        parts.push(
-          '# 附：项目根目录模板\n\n## AGENTS.md.tmpl\n\n```markdown\n' + rawData.tmpl_agents + '\n```\n\n' +
-          '## DECISIONS.md.tmpl\n\n```markdown\n' + rawData.tmpl_decisions + '\n```\n\n' +
-          '## EXPERIMENT_LOG.md.tmpl\n\n```markdown\n' + rawData.tmpl_experiment + '\n```'
-        );
-        return parts.join('\n\n---\n\n');
-      }
-
-      function buildPrompt(profile) {
-        const indexUrl = isHosted ? resolveUrl('./llms.txt') : '';
-        const skillUrl = isHosted ? resolveUrl('./modules/SKILL.md') : '';
-
-        if (profile === 't3') {
-          if (isHosted) {
-            return '请先读取这份 T3 Code 与项目管理经验索引：' + indexUrl + '\n重点按需学习模块 1（Worktree → PR 归档闭环）、模块 2（模型与 Windows 避坑）和模块 3（项目目录治理），跳过科研模块 4。请先问我 2 个问题确认我的工具链与系统，再帮我挑选最实用的几条落地到我的全局规则或当前项目。';
-          }
-          return '下面是一份 T3 Code 与项目管理实战规范（模块 1 到 3，不含科研部分）。请先结合我的工具链和系统，告诉我哪几条最适合我现在启用、哪些可跳过，确认后再帮我分步落地：\n\n' + buildMarkdown('t3');
-        }
-
-        if (profile === 'research') {
-          if (isHosted) {
-            return '请先读取这份实战指南的 AI 索引：' + indexUrl + '\n我平时会做数据分析或科研工作，请按需读取模块 1 到 4（含脚本克制规范与防过度推断护栏）以及配套模板，先帮我列出推荐采纳清单，等我确认后帮我安装成 Skill 或落进当前仓库。';
-          }
-          return '下面是一份包含 T3 Code 工作流、目录防熵增治理以及科研/数据分析规范的实战指南。请先帮我梳理推荐采纳清单，确认后帮我按需落地或安装成 Skill：\n\n' + buildMarkdown('research');
-        }
-
-        if (isHosted) {
-          return '同事分享了一套 T3 Code 与 AI 项目管理实战指南，AI 索引在这里：' + indexUrl + '（入口协议：' + skillUrl + '）。\n请不要全盘照搬：先读入口协议，问我 2 到 3 个短问题了解我的工作类型、工具环境和操作系统，再按需抓取适合我的模块，给出“推荐采纳 vs 可跳过”清单，等我点头后再帮我分步落地。';
-        }
-        return '同事分享了一套 T3 Code 与 AI 项目管理实战指南。请不要全盘照搬：先问我 2 到 3 个短问题了解我的工作类型、工具环境和操作系统，再从下面的模块中挑出适合我的部分，给出“推荐采纳 vs 可跳过”清单，等我点头后再帮我分步落地：\n\n' + buildMarkdown('all');
-      }
-
-      function renderPromptPreview() {
-        const profile = getSelectedProfile();
-        if (isHosted) {
-          previewEl.textContent = buildPrompt(profile);
-        } else {
-          const summaryMap = {
-            all: '同事分享了一套 T3 Code 与 AI 项目管理实战指南。请先问我 2 到 3 个短问题了解我的工作类型与工具环境，再从附带的 4 个模块中按需裁剪，给出“推荐采纳 vs 可跳过”清单，确认后帮我分步落地。（点击按钮将自动附带完整 Markdown 原文）',
-            t3: '请学习附带的 T3 Code 与项目管理规范（模块 1 到 3，跳过科研模块 4），结合我的工具链帮我挑选最实用的条款分步落地。（点击按钮将自动附带模块 1 到 3 原文）',
-            research: '请学习附带的 T3 Code、目录治理与科研数据分析规范（模块 1 到 4 及模板），先给出推荐采纳清单，确认后帮我落地或安装成 Skill。（点击按钮将自动附带全部 4 个模块原文）'
-          };
-          previewEl.textContent = summaryMap[profile];
-        }
-      }
-
-      let feedbackTimer = null;
-      function showFeedback(msg) {
-        feedbackEl.textContent = msg;
-        clearTimeout(feedbackTimer);
-        feedbackTimer = setTimeout(function () {
-          feedbackEl.textContent = '';
-        }, 2600);
-      }
-
-      async function copyText(text, okMsg) {
+      btn.addEventListener('click', async function () {
         try {
-          await navigator.clipboard.writeText(text);
-          showFeedback(okMsg);
-        } catch (err) {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showFeedback(okMsg);
+          await navigator.clipboard.writeText(promptText);
+          fb.textContent = '已复制，直接粘贴给你的 AI 即可';
+        } catch (e) {
+          fb.textContent = '请手动选中上方框内文字复制';
         }
-      }
-
-      document.querySelectorAll('input[name="profile"]').forEach(function (el) {
-        el.addEventListener('change', renderPromptPreview);
+        setTimeout(function () { fb.textContent = ''; }, 2600);
       });
-
-      copyPromptBtn.addEventListener('click', function () {
-        const profile = getSelectedProfile();
-        copyText(
-          buildPrompt(profile),
-          isHosted ? '已复制提示词（含本站 AI 索引链接）' : '已复制提示词与选中模块全文，可直接粘贴给 AI'
-        );
-      });
-
-      copyMdBtn.addEventListener('click', function () {
-        const profile = getSelectedProfile();
-        copyText(buildMarkdown(profile), '已复制选中模块的纯 Markdown 全文');
-      });
-
-      const tmplMap = {
-        agents: rawData.tmpl_agents,
-        decisions: rawData.tmpl_decisions,
-        exp: rawData.tmpl_experiment
-      };
-      document.querySelectorAll('input[name="tmpl"]').forEach(function (el) {
-        el.addEventListener('change', function () {
-          document.querySelectorAll('.template-panel').forEach(function (p) {
-            p.classList.remove('active');
-          });
-          const target = document.getElementById('panel-' + el.value);
-          if (target) target.classList.add('active');
-        });
-      });
-
-      copyTmplBtn.addEventListener('click', function () {
-        const checked = document.querySelector('input[name="tmpl"]:checked');
-        const key = checked ? checked.value : 'agents';
-        copyText(tmplMap[key], '已复制当前模板内容');
-      });
-
-      const tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
-      const sections = tocLinks
-        .map(function (a) { return document.querySelector(a.getAttribute('href')); })
-        .filter(Boolean);
-
-      if ('IntersectionObserver' in window && sections.length) {
-        const io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              tocLinks.forEach(function (a) {
-                a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
-              });
-            }
-          });
-        }, { rootMargin: '-15% 0px -70% 0px' });
-        sections.forEach(function (s) { io.observe(s); });
-      }
-
-      renderPromptPreview();
     })();
   </script>
 </body>
